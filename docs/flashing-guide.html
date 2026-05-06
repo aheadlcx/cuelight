@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>433MHz PPT翻页器 — 烧录全流程指南</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: -apple-system, "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: #f5f5f5;
+    color: #222;
+    line-height: 1.8;
+    padding-bottom: 80px;
+  }
+  .container { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+  /* 顶部横幅 */
+  .hero {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 40%, #0f3460 100%);
+    color: #fff;
+    padding: 50px 0 40px;
+    text-align: center;
+  }
+  .hero h1 { font-size: 2em; margin-bottom: 8px; }
+  .hero p { opacity: 0.8; font-size: 1.05em; }
+
+  /* 目录 */
+  .toc {
+    background: #fff;
+    border-radius: 8px;
+    padding: 24px 28px;
+    margin: 24px 0;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+  }
+  .toc h2 { font-size: 1.15em; margin-bottom: 12px; color: #0f3460; }
+  .toc ol { columns: 2; padding-left: 20px; }
+  .toc li { margin-bottom: 4px; break-inside: avoid; }
+  .toc a { color: #0f3460; text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+
+  /* 步骤块 */
+  .step {
+    background: #fff;
+    border-radius: 8px;
+    margin: 20px 0;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+    overflow: hidden;
+  }
+  .step-header {
+    background: #0f3460;
+    color: #fff;
+    padding: 14px 24px;
+    font-size: 1.25em;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .step-num {
+    background: rgba(255,255,255,.2);
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1em; flex-shrink: 0;
+  }
+  .step-body { padding: 24px; }
+
+  /* 子步骤 */
+  .substep { margin-bottom: 20px; }
+  .substep:last-child { margin-bottom: 0; }
+  .substep h3 {
+    font-size: 1.05em;
+    color: #0f3460;
+    border-left: 3px solid #0f3460;
+    padding-left: 10px;
+    margin-bottom: 8px;
+  }
+
+  /* 物料卡片 */
+  .material-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+    margin: 12px 0;
+  }
+  .material-card {
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    padding: 14px;
+    background: #fafafa;
+  }
+  .material-card h4 { font-size: .95em; color: #0f3460; margin-bottom: 4px; }
+  .material-card .qty { font-size: .8em; color: #888; float:right; }
+  .material-card .ascii {
+    background: #1a1a2e;
+    color: #a0ffa0;
+    font-family: "Courier New", "Source Code Pro", monospace;
+    font-size: .72em;
+    line-height: 1.25;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 4px;
+    white-space: pre;
+    overflow-x: auto;
+  }
+  .material-card .desc { font-size: .85em; color: #555; }
+  .material-card .link { font-size: .8em; margin-top: 4px; }
+  .material-card .link a { color: #0f3460; }
+
+  /* 接线表 */
+  .wire-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 16px;
+    font-size: .9em;
+  }
+  .wire-table th {
+    background: #0f3460;
+    color: #fff;
+    padding: 8px 12px;
+    text-align: left;
+  }
+  .wire-table td {
+    padding: 7px 12px;
+    border-bottom: 1px solid #eee;
+  }
+  .wire-table tr:nth-child(even) { background: #f9f9f9; }
+
+  /* 提示/警告块 */
+  .note, .warning, .tip {
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin: 12px 0;
+    font-size: .9em;
+  }
+  .note { background: #e3f2fd; border-left: 4px solid #2196f3; }
+  .warning { background: #fff3e0; border-left: 4px solid #ff9800; }
+  .tip { background: #e8f5e9; border-left: 4px solid #4caf50; }
+
+  .note::before { content: "📌 "; font-weight:bold; }
+  .warning::before { content: "⚠️ "; font-weight:bold; }
+  .tip::before { content: "💡 "; font-weight:bold; }
+
+  /* 代码 */
+  code {
+    background: #f0f0f0;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: "Courier New", monospace;
+    font-size: .9em;
+  }
+  .code-block {
+    background: #1a1a2e;
+    color: #e0e0e0;
+    font-family: "Courier New", monospace;
+    font-size: .82em;
+    line-height: 1.5;
+    padding: 14px 18px;
+    margin: 8px 0;
+    border-radius: 6px;
+    white-space: pre-wrap;
+    overflow-x: auto;
+  }
+
+  /* 流程箭头 */
+  .flow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0;
+    font-size: .9em;
+  }
+  .flow-box {
+    background: #e3f2fd;
+    border: 1px solid #90caf9;
+    border-radius: 6px;
+    padding: 6px 14px;
+    white-space: nowrap;
+  }
+  .flow-arrow { color: #0f3460; font-weight: bold; }
+
+  /* 响应式 */
+  @media (max-width: 640px) {
+    .hero h1 { font-size: 1.4em; }
+    .toc ol { columns: 1; }
+    .material-grid { grid-template-columns: 1fr; }
+    .flow { flex-direction: column; align-items: flex-start; }
+    .flow-arrow { display: none; }
+  }
+
+  footer {
+    text-align: center;
+    padding: 30px 0 10px;
+    color: #999;
+    font-size: .85em;
+  }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ -->
+<!-- 顶部 -->
+<!-- ============================================================ -->
+<div class="hero">
+  <div class="container">
+    <h1>433MHz 无线 PPT 翻页器</h1>
+    <p>从零开始 · 物料识别 → 硬件接线 → 烧录固件 → 测试使用</p>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- ============================================================ -->
+<!-- 目录 -->
+<!-- ============================================================ -->
+<div class="toc">
+  <h2>📋 全文目录</h2>
+  <ol>
+    <li><a href="#s0">准备工作：认识所有物料和工具</a></li>
+    <li><a href="#s1">第一步：安装 Arduino IDE 和依赖</a></li>
+    <li><a href="#s2">第二步：安装 ATtiny85 开发板支持</a></li>
+    <li><a href="#s3">第三步：用面包板搭建发射端电路</a></li>
+    <li><a href="#s4">第四步：搭建 ISP 烧录器（UNO → ATtiny85）</a></li>
+    <li><a href="#s5">第五步：烧录发射端固件</a></li>
+    <li><a href="#s6">第六步：搭建接收端电路</a></li>
+    <li><a href="#s7">第七步：烧录接收端固件</a></li>
+    <li><a href="#s8">第八步：功能测试</a></li>
+    <li><a href="#s9">第九步：焊接与装壳（最终成品）</a></li>
+    <li><a href="#s10">常见问题排查</a></li>
+  </ol>
+</div>
+
+<!-- ============================================================ -->
+<!-- 步骤 0：认识物料 -->
+<!-- ============================================================ -->
+<div class="step" id="s0">
+<div class="step-header"><span class="step-num">0</span> 准备工作：认识所有物料和工具</div>
+<div class="step-body">
+
+<p style="margin-bottom:16px;">在动手之前，把以下所有物料和工具摆在桌面上，对照图片一一辨认。每样东西都知道它长什么样、叫什么、干什么用。</p>
+
+<h3 style="color:#0f3460; margin-bottom:10px;">🔵 发射端物料（共 10 样）</h3>
+
+<div class="material-grid">
+
+<div class="material-card">
+  <h4>ATtiny85-20PU<span class="qty">×1</span></h4>
+  <div class="ascii">     缺口朝左（引脚 1 标记）
+     ┌─────────────┐
+   1 │●            │ 8
+   2 │             │ 7
+   3 │  ATtiny85   │ 6
+   4 │             │ 5
+     └─────────────┘</div>
+  <div class="desc">8脚黑色IC，顶部激光刻字 <code>ATtiny85</code> 和 <code>20PU</code>。缺口标记第1脚方向。</div>
+  <div class="link">📷 立创商城：<a href="https://item.szlcsc.com/1052792.html" target="_blank">C152270</a></div>
+</div>
+
+<div class="material-card">
+  <h4>FS1000A 433MHz 发射模块<span class="qty">×1</span></h4>
+  <div class="ascii">     ┌──────────────────┐
+     │   ████ 晶振       │
+     │           线圈    │
+     │  ○ DATA           │
+     │  ○ VCC      [ANT]│
+     │  ○ GND            │
+     └──────────────────┘</div>
+  <div class="desc">蓝/绿色小方板，19×19mm。3个排针（DATA/VCC/GND）+ 天线焊盘（ANT）。</div>
+  <div class="link">📷 立创商城：<a href="https://www.lcsc.com/product-detail/C109196.html" target="_blank">C109196</a></div>
+</div>
+
+<div class="material-card">
+  <h4>CR2032 电池座（带开关）<span class="qty">×1</span></h4>
+  <div class="ascii">     ┌──────────────┐
+     │   ┌───────┐  │
+     │   │ ON/OFF│  │
+     │   └───────┘  │
+     │  ┌─────────┐ │
+     │  │CR2032   │ │
+     │  │  3V     │ │
+     │  └─────────┘ │
+     │  +红  -黑    │
+     └──────────────┘</div>
+  <div class="desc">圆形塑料底座，带拨动开关。红色线为正极(+)，黑色为负极(-)。</div>
+</div>
+
+<div class="material-card">
+  <h4>CR2032 纽扣电池<span class="qty">×1</span></h4>
+  <div class="ascii">     正面(+)         侧面
+    ┌────────┐    ┌──────┐
+    │CR2032  │    │ ████ │
+    │  3V    │    └──────┘
+    └────────┘     3.2mm
+     20mm</div>
+  <div class="desc">银色圆形，直径20mm。正极面标有 <code>CR2032 3V</code>。电脑主板、车钥匙里常见。</div>
+</div>
+
+<div class="material-card">
+  <h4>6×6mm 轻触开关<span class="qty">×2</span></h4>
+  <div class="ascii">    俯视图           侧视图
+    ┌──────┐       ┌──────┐
+    │  ╭──╮ │       │  ●   │
+    │  ╰──╯ │       ├──────┤
+    ├┈┈┈┈┈┈┤       │      │
+    │●    ●│       └──────┘
+    │●    ●│
+    └──────┘
+     □  □   ← 4个引脚</div>
+  <div class="desc">方形6×6mm，顶部圆形按钮。按下有"咔嗒"手感。4个脚两两内部连通。</div>
+</div>
+
+<div class="material-card">
+  <h4>10kΩ 电阻<span class="qty">×2</span></h4>
+  <div class="ascii">   色环: 棕 黑 橙 金
+    ┌──────────────┐
+  ──┤██████████████├──
+    └──────────────┘
+      10kΩ ±5%</div>
+  <div class="desc">米色圆柱体，色环依次为：棕(1)、黑(0)、橙(×1000)、金(±5%)。</div>
+</div>
+
+<div class="material-card">
+  <h4>100µF 16V 电解电容<span class="qty">×1</span></h4>
+  <div class="ascii">      ┌────┐
+      │    │ ← 灰色条纹标负极
+      │100 │   长脚=正极(+)
+      │ µF │   短脚=负极(-)
+      │16V │
+      │    │
+    ──┴────┴──
+    +        -</div>
+  <div class="desc">圆柱形铝壳，侧面有灰色负极标记带。长脚为正、短脚为负。</div>
+</div>
+
+<div class="material-card">
+  <h4>DIP-8 IC 座<span class="qty">×1</span></h4>
+  <div class="ascii">     缺口
+     ┌─────────────┐
+   1 │○  ○  ○  ○  │ 8
+     │○  ○  ○  ○  │
+     └─────────────┘</div>
+  <div class="desc">黑色长条，8孔。一端有缺口标记方向。用来插ATtiny85，避免直接焊接芯片。</div>
+</div>
+
+<div class="material-card">
+  <h4>17.3cm 天线导线<span class="qty">×1</span></h4>
+  <div class="ascii">  ═══════════════  约 17.3cm
+   单芯铜导线，剥皮 3mm</div>
+  <div class="desc">剥一段网线或杜邦线即可。一端焊在FS1000A的ANT焊盘上，尽量拉直。</div>
+</div>
+
+<div class="material-card">
+  <h4>外壳（3D打印/ABS）<span class="qty">×1</span></h4>
+  <div class="desc">两个按键孔+天线孔的小塑料盒。可3D打印或淘宝买成品。</div>
+</div>
+
+</div>
+
+<h3 style="color:#0f3460; margin:24px 0 10px;">🔴 接收端物料（共 7 样）</h3>
+
+<div class="material-grid">
+
+<div class="material-card">
+  <h4>Arduino Pro Micro 5V/16M<span class="qty">×1</span></h4>
+  <div class="ascii"> ┌─────────────────────────────┐
+ │  ┌──────┐                   │
+ │  │32U4 │  ← ATmega32U4     │
+ │  │ 芯片 │                    │
+ │  └──────┘                   │
+ │  [RST]  ← 复位按钮          │
+ │  ╔══════════╗ ← Micro USB   │
+ │  ║ USB Port ║                │
+ │  ╚══════════╝               │
+ │  ● ● ● ● ● ● ● ● ● ● ● ●  │
+ │  ● ● ● ● ● ● ● ● ● ● ● ●  │
+ └─────────────────────────────┘
+   约 33mm × 18mm</div>
+  <div class="desc">深蓝色小板，ATmega32U4芯片，Micro USB口。两侧各12脚排针。</div>
+  <div class="link">📷 Wikimedia Commons：<a href="https://commons.wikimedia.org/wiki/Category:ATmega32U4" target="_blank">自由版权照片</a></div>
+</div>
+
+<div class="material-card">
+  <h4>XY-MK-5V 接收模块<span class="qty">×1</span></h4>
+  <div class="ascii"> ┌────────────────────────┐
+ │  ┌──────┐              │
+ │  │金属壳│ ← 可调电感     │
+ │  │ 螺丝 │   (调频率)     │
+ │  └──────┘              │
+ │  ○ ANT   ← 天线焊盘     │
+ │  ○ VCC                 │
+ │  ○ DATA                │
+ │  ○ DATA                │
+ │  ○ GND                 │
+ └────────────────────────┘</div>
+  <div class="desc">绿色小板，30×14mm。最显眼的是金属方壳可调电感（不要拧！出厂已调好）。</div>
+  <div class="link">📷 StackExchange 实物图：<a href="https://i.sstatic.net/WLoDn.jpg" target="_blank">i.sstatic.net</a></div>
+</div>
+
+<div class="material-card">
+  <h4>3mm LED<span class="qty">×1</span></h4>
+  <div class="ascii">    ___
+   / ● \
+   └─┬─┘
+   长 │ 短
+   ──┘ ──
+  +(长) -(短)</div>
+  <div class="desc">透明/雾状球头，直径3mm。长脚正极、短脚负极。短脚侧塑料边缘为平面。</div>
+</div>
+
+<div class="material-card">
+  <h4>220Ω 电阻<span class="qty">×1</span></h4>
+  <div class="ascii">   色环: 红 红 棕 金
+    ┌──────────────┐
+  ──┤██████████████├──
+    └──────────────┘
+      220Ω ±5%</div>
+  <div class="desc">色环：红(2)、红(2)、棕(×10)、金(±5%) = 22×10 = 220Ω。</div>
+</div>
+
+<div class="material-card">
+  <h4>17.3cm 天线导线<span class="qty">×1</span></h4>
+  <div class="desc">同发射端，焊在XY-MK-5V的ANT焊盘上。</div>
+</div>
+
+<div class="material-card">
+  <h4>Micro USB 数据线<span class="qty">×1</span></h4>
+  <div class="desc">一端USB-A（插电脑），一端Micro USB（插Pro Micro）。注意买<strong>数据线</strong>，不要充电线。</div>
+</div>
+
+<div class="material-card">
+  <h4>外壳（3D打印/热缩管）<span class="qty">×1</span></h4>
+  <div class="desc">用热缩管包裹或3D打印U盘式外壳，露出USB口和LED。</div>
+</div>
+
+</div>
+
+<h3 style="color:#0f3460; margin:24px 0 10px;">🛠️ 工具（共 4 样）</h3>
+
+<div class="material-grid">
+
+<div class="material-card">
+  <h4>电烙铁 + 焊锡丝<span class="qty">×1套</span></h4>
+  <div class="ascii">  936 焊台                     焊锡丝
+ ┌─────────────────┐       ┌──────────┐
+ │  ┌──────────┐   │       │  ╭─────╮ │
+ │  │ 温度旋钮  │   │       │  │锡线卷│ │
+ │  └──────────┘   │       │  ╰─────╯ │
+ │ [开关] [烙铁架]  │       │   轴心    │
+ │  手柄 ──────    │       └──────────┘
+ └─────────────────┘</div>
+  <div class="desc">推荐<strong>936焊台</strong>（¥30-70）或<strong>黄花907调温烙铁</strong>（¥25）。焊锡丝选0.6mm有铅款。</div>
+  <div class="link">📷 Wikimedia：<a href="https://commons.m.wikimedia.org/wiki/Category:Hakko_936" target="_blank">Hakko 936</a> | 立创：<a href="https://www.lcsc.com/product-detail/C48970188.html" target="_blank">YR936B</a></div>
+</div>
+
+<div class="material-card">
+  <h4>面包板 + 杜邦线<span class="qty">×1套</span></h4>
+  <div class="ascii"> ┌─────────────────────┐
+ │ +──+──+──+──+──    │
+ │ -──-──-──-──-──    │
+ │ │││││││││││││││   │
+ │ │││││││││││││││   │
+ │ │││││││││││││││   │
+ │ +──+──+──+──+──    │
+ │ -──-──-──-──-──    │
+ └─────────────────────┘
+   MB-102 830孔 165×55mm</div>
+  <div class="desc">830孔白色面包板 + 65条彩色杜邦线，一套约¥15。板上有红(+)蓝(-)电源轨。</div>
+</div>
+
+<div class="material-card">
+  <h4>Arduino UNO R3<span class="qty">×1</span></h4>
+  <div class="ascii"> ┌──────────────────────┐
+ │  ┌──────┐ ┌─────┐    │
+ │  │USB-B │ │ DC  │    │
+ │  │(方口)│ │(圆口)│    │
+ │  └──────┘ └─────┘    │
+ │  ┌────────────────┐  │
+ │  │  ATmega328P    │  │
+ │  └────────────────┘  │
+ │  [RST]               │
+ │  D13~D0 ............ │
+ │  A5~A0  ............ │
+ └──────────────────────┘</div>
+  <div class="desc">¥20兼容版即可。用来给ATtiny85烧录（充当ISP烧录器）。</div>
+  <div class="link">📷 Wikimedia：<a href="https://commons.wikimedia.org/wiki/File:Arduino_Uno_-_R3.jpg" target="_blank">CC BY 2.0 官方图</a></div>
+</div>
+
+<div class="material-card">
+  <h4>数字万用表<span class="qty">×1</span></h4>
+  <div class="ascii">  DT9205A（推荐）
+ ┌──────────────────┐
+ │ ┌──────────────┐ │
+ │ │ 大屏LCD+背光 │ │
+ │ └──────────────┘ │
+ │    ╭─────────╮   │
+ │    │ 旋转盘   │   │
+ │    │ 30+档   │   │
+ │    ╰─────────╯   │
+ │ COM  VΩmA  10A  │
+ │  ●    ●     ●   │
+ └──────────────────┘</div>
+  <div class="desc">DT9205A（¥50-70，推荐）或 DT830B（¥20-30，够用）。带蜂鸣通断档和表笔一对。</div>
+</div>
+
+</div>
+
+</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- 步骤 1：安装 Arduino IDE -->
+<!-- ============================================================ -->
+<div class="step" id="s1">
+<div class="step-header"><span class="step-num">1</span> 安装 Arduino IDE 和依赖库</div>
+<div class="step-body">
+
+<div class="substep">
+  <h3>1.1 下载安装 Arduino IDE</h3>
+  <p>访问 <a href="https://www.arduino.cc/en/software" target="_blank">arduino.cc/en/software</a>，下载对应系统的版本：</p>
+  <ul style="margin:8px 0 8px 20px;">
+    <li><strong>Windows</strong>：下载 <code>Win 10 and newer, 64 bit</code> 的安装包（.exe），双击安装</li>
+    <li><strong>macOS</strong>：下载 <code>macOS</code> 版本，拖入 Applications</li>
+    <li><strong>Linux</strong>：推荐用 <code>sudo apt install arduino</code>（Ubuntu/Debian）</li>
+  </ul>
+  <div class="tip">版本选 <strong>2.x</strong>，界面更现代。1.8.x 也能用，界面经典。</div>
+</div>
+
+<div class="substep">
+  <h3>1.2 安装 RadioHead 库</h3>
+  <p>打开 Arduino IDE → 左侧栏点 <strong>「库管理器」图标</strong>（或菜单 Tools → Manage Libraries），搜索框输入：</p>
+  <div class="code-block">RadioHead</div>
+  <p>找到作者为 <strong>AirSpayce</strong> 的库，点击 <strong>「安装」</strong>（版本 ≥ 1.131）。</p>
+  <div class="tip">不需要安装 <code>Keyboard.h</code> 和 <code>EEPROM.h</code>，它们是 Arduino AVR 核心自带的，选对开发板后自动可用。</div>
+</div>
+
+</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- 步骤 2：安装 ATtiny85 支持 -->
+<!-- ============================================================ -->
+<div class="step" id="s2">
+<div class="step-header"><span class="step-num">2</span> 安装 ATtiny85 开发板支持包</div>
+<div class="step-body">
+
+<div class="substep">
+  <h3>2.1 添加开发板管理器 URL</h3>
+  <p>菜单 <strong>File → Preferences</strong>（macOS 是 Arduino IDE → Settings），在 <strong>Additional Boards Manager URLs</strong> 框中填入：</p>
+  <div class="code-block">https://drazzy.com/package_drazzy.com_index.json</div>
+  <div class="note">如果框中已有其他 URL，点右侧图标换行粘贴，不要覆盖已有内容。</div>
+</div>
+
+<div class="substep">
+  <h3>2.2 安装 ATTinyCore</h3>
+  <p>菜单 <strong>Tools → Board → Boards Manager</strong>，搜索：</p>
+  <div class="code-block">ATTinyCore</div>
+  <p>找到作者为 <strong>Spence Konde</strong> 的包，点击 <strong>「安装」</strong>。</p>
+</div>
+
+<div class="substep">
+  <h3>2.3 验证安装</h3>
+  <p>菜单 <strong>Tools → Board</strong>，滚动列表，如果能看到 <strong>「ATtiny85 (No bootloader)」</strong>，说明安装成功。</p>
+</div>
+
+</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- 步骤 3：搭建发射端电路 -->
+<!-- ============================================================ -->
+<div class="step" id="s3">
+<div class="step-header"><span class="step-num">3</span> 用面包板搭建发射端电路</div>
+<div class="step-body">
+
+<div class="substep">
+  <h3>3.1 整体接线图</h3>
+  <p>先将所有元件插在面包板上（<strong>先不要焊接</strong>），确保烧录和测试通过后再焊接。</p>
+  <div class="ascii" style="font-size:.78em; line-height:1.3;">
+              面包板 布局示意
+  ┌─────────────────────────────────────────────┐
+  │  + ─── + ─── + ─── + ─── + ─── + ─── +   │ 红电源轨(+)
+  │  - ─── - ─── - ─── - ─── - ─── - ─── -   │ 蓝电源轨(-)
+  │                                             │
+  │  [ATtiny85]    [FS1000A]    [电池座]        │
+  │  ┌──────┐     ┌────────┐   ┌──────────┐    │
+  │  │●     │1-8  │ DATA ─────────── PB4(D4) │   │
+  │  │      │     │ VCC  ─────────── +3V     │   │
+  │  │      │     │ GND  ─────────── GND     │   │
+  │  │      │     │ ANT ─── 17.3cm导线      │   │
+  │  │      │     └────────┘                 │   │
+  │  └──────┘                                │   │
+  │   PB0(D0)──[按键1]──GND   "下一页"        │   │
+  │   PB1(D1)──[按键2]──GND   "上一页"        │   │
+  │                                             │
+  │   [100µF电容(+)]── +3V                     │
+  │   [100µF电容(-)]── GND                     │
+  │                                             │
+  │  - ─── - ─── - ─── - ─── - ─── - ─── -   │
+  │  + ─── + ─── + ─── + ─── + ─── + ─── +   │
+  └─────────────────────────────────────────────┘
+  </div>
+</div>
+
+<div class="substep">
+  <h3>3.2 接线表（一条一条对照着接）</h3>
+  <table class="wire-table">
+    <tr><th>起点</th><th>终点</th><th>说明</th></tr>
+    <tr><td>ATtiny85 脚4 (GND)</td><td>面包板蓝轨(-)</td><td>公共地</td></tr>
+    <tr><td>ATtiny85 脚8 (VCC)</td><td>面包板红轨(+)</td><td>3V电源</td></tr>
+    <tr><td>ATtiny85 脚5 (PB0/D0)</td><td>按键1 → GND</td><td>"下一页"按钮</td></tr>
+    <tr><td>ATtiny85 脚6 (PB1/D1)</td><td>按键2 → GND</td><td>"上一页"按钮</td></tr>
+    <tr><td>ATtiny85 脚3 (PB4/D4)</td><td>FS1000A DATA</td><td>数据发送线</td></tr>
+    <tr><td>FS1000A VCC</td><td>面包板红轨(+)</td><td>模块供电</td></tr>
+    <tr><td>FS1000A GND</td><td>面包板蓝轨(-)</td><td>模块地</td></tr>
+    <tr><td>100µF电容 正极(+)</td><td>面包板红轨(+)</td><td>电压稳定</td></tr>
+    <tr><td>100µF电容 负极(-)</td><td>面包板蓝轨(-)</td><td>电压稳定</td></tr>
+    <tr><td>电池座 红线(+)</td><td>面包板红轨(+)</td><td>总电源</td></tr>
+    <tr><td>电池座 黑线(-)</td><td>面包板蓝轨(-)</td><td>总电源</td></tr>
+    <tr><td>17.3cm导线</td><td>FS1000A ANT焊盘</td><td>天线（先不焊，测试时插上）</td></tr>
+  </table>
+</div>
+
+<div class="warning">
+  <strong>注意极性！</strong>电解电容长脚正极接红轨(+)，短脚负极接蓝轨(-)。接反会爆电容！ATtiny85的缺口朝左时，左下角是脚4(GND)、左上角是脚8(VCC)。
+</div>
+
+<div class="tip">
+  现在<strong>不要装 CR2032 电池</strong>！等烧录完再装。烧录时 ATtiny85 由 Arduino UNO 供电。
+</div>
+
+</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- 步骤 4：搭建 ISP 烧录器 -->
+<!-- ============================================================ -->
+<div class="step" id="s4">
+<div class="step-header"><span class="step-num">4</span> 搭建 ISP 烧录器（用 UNO 烧录 ATtiny85）</div>
+<div class="step-body">
+
+<div class="substep">
+  <h3>4.1 理解原理</h3>
+  <p>ATtiny85 没有 USB 口，不能直接连电脑烧录。我们需要一台 Arduino UNO 充当"翻译官"，通过 <strong>SPI 协议</strong>把固件写入 ATtiny85。这个过程叫 <strong>ISP 烧录（In-System Programming）</strong>。</p>
+  <div class="flow">
+    <span class="flow-box">💻 电脑 USB</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-box">Arduino UNO（ISP烧录器）</span>
+    <span class="flow-arrow">→ SPI →</span>
+    <span class="flow-box">ATtiny85</span>
+  </div>
+</div>
+
+<div class="substep">
+  <h3>4.2 给 UNO 烧录 ArduinoISP 程序</h3>
+  <p>用 USB 线把 Arduino UNO 连到电脑。</p>
+  <ol style="margin:8px 0 8px 20px;">
+    <li>Arduino IDE → File → Examples → 11.ArduinoISP → <strong>ArduinoISP</strong></li>
+    <li>Tools → Board → <strong>Arduino Uno</strong></li>
+    <li>Tools → Port → 选择 UNO 对应的串口（Windows 通常是 COM3/COM4，macOS 是 /dev/cu.usbmodemXXX）</li>
+    <li>点击右上角 <strong>→ Upload</strong> 按钮</li>
+    <li>等待底部输出 <code>Done uploading</code></li>
+  </ol>
+  <div class="tip">烧完 ArduinoISP 后，UNO 就变成了一个 ISP 烧录器。此时 UNO 上的 L 灯会闪烁，这是正常的。</div>
+</div>
+
+<div class="substep">
+  <h3>4.3 连接 UNO 和 ATtiny85（关键步骤！）</h3>
+  <p>用杜邦线，一根一根对照下表连接：</p>
+  <table class="wire-table">
+    <tr><th>Arduino UNO 引脚</th><th>ATtiny85 引脚</th><th>信号名</th><th>说明</th></tr>
+    <tr><td>D13</td><td>脚7 (PB2)</td><td>SCK</td><td>时钟信号</td></tr>
+    <tr><td>D12</td><td>脚6 (PB1)</td><td>MISO</td><td>主机输入/从机输出</td></tr>
+    <tr><td>D11</td><td>脚5 (PB0)</td><td>MOSI</td><td>主机输出/从机输入</td></tr>
+    <tr><td>D10</td><td>脚1 (PB5/RESET)</td><td>SS/RESET</td><td>控制 ATtiny85 复位</td></tr>
+    <tr><td>5V</td><td>脚8 (VCC)</td><td>VCC</td><td>供电</td></tr>
+    <tr><td>GND</td><td>脚4 (GND)</td><td>GND</td><td>共地</td></tr>
+  </table>
+
+  <div class="ascii" style="font-size:.75em; line-height:1.3;">
+  Arduino UNO                           ATtiny85(面包板上)
+  ┌──────────────┐                    ┌─────────────┐
+  │          D13 │──── SCK ───────────│ PB2 (脚7)    │
+  │          D12 │──── MISO ──────────│ PB1 (脚6)    │
+  │          D11 │──── MOSI ──────────│ PB0 (脚5)    │
+  │          D10 │──── SS ────────────│ PB5 (脚1)    │
+  │           5V │──── VCC ───────────│ VCC (脚8)    │
+  │          GND │──── GND ───────────│ GND (脚4)    │
+  └──────────────┘                    └─────────────┘
+  </div>
+
+  <div class="warning">
+    <strong>关键！</strong>需要在 UNO 的 <strong>RESET 和 GND</strong> 之间接一个 <strong>10µF 电解电容</strong>（长脚接RESET，短脚接GND）。这是为了防止 UNO 在烧录时自己复位。如果你的电容包里有 10µF，拿它接上。如果没有，用一个 10µF~100µF 的电容也行。
+  </div>
+</div>
+
+<div class="substep">
+  <h3>4.4 设置熔丝位（只做一次）</h3>
+  <p>在 Arduino IDE 中设置：</p>
+  <ul style="margin:8px 0 8px 20px;">
+    <li>Tools → Board → <strong>ATtiny85 (No bootloader)</strong></li>
+    <li>Tools → Clock → <strong>1 MHz (internal)</strong></li>
+    <li>Tools → Chip → <strong>ATtiny85</strong></li>
+    <li>Tools → Programmer → <strong>Arduino as ISP</strong></li>
+  </ul>
+  <p>然后：<strong>Tools → Burn Bootloader</strong></p>
+  <div class="note">"Burn Bootloader" 这一步不会真正烧录 bootloader（ATtiny85 不需要），而是设置<strong>熔丝位</strong>（fuse bits），告诉芯片使用 1MHz 内部时钟。这一步只需做一次，之后重复烧录代码时不需要再做。</div>
+</div>
+
+</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- 步骤 5：烧录发射端固件 -->
+<!-- ============================================================ -->
+<div class="step" id="s5">
+<div class="step-header"><span class="step-num">5</span> 烧录发射端固件（transmitter.ino）</div>
+<div class="step-body">
+
+<div class="substep">
+  <h3>5.1 打开项目代码</h3>
+  <p>在 Arduino IDE 中打开 <code>firmware/transmitter/transmitter.ino</code>。</p>
+  <div class="warning">
+    <strong>重要：</strong>确保 <code>Protocol.h</code> 和 <code>transmitter.ino</code> 在<strong>同一个文件夹</strong>里。Arduino IDE 要求 .ino 文件放在同名文件夹中，同级 .h 文件会被自动包含。如果 IDE 提示找不到 <code>Protocol.h</code>，检查两个文件是否在同一目录。
+  </div>
+</div>
+
+<div class="substep">
+  <h3>5.2 确认设置</h3>
+  <p>烧录前逐一检查以下设置：</p>
+  <table class="wire-table">
+    <tr><th>设置项</th><th>应选</th></tr>
+    <tr><td>Tools → Board</td><td>ATtiny85 (No bootloader)</td></tr>
+    <tr><td>Tools → Clock</td><td>1 MHz (internal)</td></tr>
+    <tr><td>Tools → Chip</td><td>ATtiny85</td></tr>
+    <tr><td>Tools → Programmer</td><td>Arduino as ISP</td></tr>
+    <tr><td>Tools → Port</td><td>UNO 的串口</td></tr>
+  </table>
+</div>
+
+<div class="substep">
+  <h3>5.3 执行烧录</h3>
+  <p>菜单 <strong>Sketch → Upload Using Programmer</strong>（或用快捷键 Ctrl+Shift+U）。</p>
+  <p>等底部状态栏显示：</p>
+  <div class="code-block">Done uploading.</div>
+  <p>如果看到这行字，说明发射端固件烧录成功！</p>
+
+  <div class="tip">
+    如果报错 <code>avrdude: stk500_getsync() attempt ... not in sync</code>，不要慌。检查：① 6根杜邦线是否都连对了；② 10µF电容是否接在 UNO 的 RESET 和 GND 之间；③ Board 设置是否选择了 ATtiny85。
+  </div>
+
+  <div class="note">
+    烧录完成后，<strong>拔掉 UNO 的 USB 线</strong>，再拔掉 ATtiny85 的 6 根 ISP 线（保留面包板上的发射端接线）。现在可以把 CR2032 电池装进电池座，打开开关，发射端就活了。
+  </div>
+</div>
+
+</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- 步骤 6：搭建接收端电路 -->
+<!-- ============================================================ -->
+<div class="step" id="s6">
+<div class="step-header"><span class="step-num">6</span> 搭建接收端电路</div>
+<div class="step-body">
+
+<div class="substep">
+  <h3>6.1 接收端接线图</h3>
+  <div class="ascii" style="font-size:.78em; line-height:1.3;">
+  XY-MK-5V                            Pro Micro
+  ┌──────────────┐                  ┌──────────────────────┐
+  │ ANT ─── 17.3cm导线               │                      │
+  │ DATA ──────────── D2 (PD1)       │  Micro USB ── 电脑   │
+  │ VCC  ──────────── VCC (5V)       │                      │
+  │ GND  ──────────── GND            │  D7 ──[220Ω]─ LED ─ GND│
+  └──────────────┘                  └──────────────────────┘
+  </div>
+</div>
+
+<div class="substep">
+  <h3>6.2 接线表</h3>
+  <table class="wire-table">
+    <tr><th>起点</th><th>终点</th><th>说明</th></tr>
+    <tr><td>XY-MK-5V DATA</td><td>Pro Micro D2 (PD1)</td><td>数据接收线</td></tr>
+    <tr><td>XY-MK-5V VCC</td><td>Pro Micro VCC</td><td>5V供电</td></tr>
+    <tr><td>XY-MK-5V GND</td><td>Pro Micro GND</td><td>共地</td></tr>
+    <tr><td>LED 长脚(+)</td><td>220Ω电阻 → Pro Micro D7</td><td>接收指示灯</td></tr>
+    <tr><td>LED 短脚(-)</td><td>Pro Micro GND</td><td></td></tr>
+    <tr><td>17.3cm导线</td><td>XY-MK-5V ANT</td><td>天线</td></tr>
+  </table>
+
+  <div class="tip">
+    XY-MK-5V 有两个 DATA 引脚（丝印标注了两个），它们内部是连通的，<strong>任选一个即可</strong>。如果都焊了，也只连一根线到 Pro Micro D2。
+  </div>
+
+  <div class="warning">
+    XY-MK-5V 上的金属方壳（可调电感）<strong>千万不要拧！</strong>出厂已校准到 433MHz。拧动会导致频率偏移，接收灵敏度急剧下降。
+  </div>
+</div>
+
+</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- 步骤 7：烧录接收端固件 -->
+<!-- ============================================================ -->
+<div class="step" id="s7">
+<div class="step-header"><span class="step-num">7</span> 烧录接收端固件（receiver.ino）</div>
+<div class="step-body">
+
+<div class="substep">
+  <h3>7.1 连接 Pro Micro 到电脑</h3>
+  <p>用 Micro USB 数据线将 Pro Micro 插到电脑 USB 口。电脑应识别到新硬件。</p>
+</div>
+
+<div class="substep">
+  <h3>7.2 打开接收端代码</h3>
+  <p>在 Arduino IDE 中打开 <code>firmware/receiver/receiver.ino</code>。确保 <code>Protocol.h</code> 在同一目录。</p>
+</div>
+
+<div class="substep">
+  <h3>7.3 确认设置</h3>
+  <table class="wire-table">
+    <tr><th>设置项</th><th>应选</th></tr>
+    <tr><td>Tools → Board</td><td>Arduino Micro（或 SparkFun Pro Micro）</td></tr>
+    <tr><td>Tools → Processor</td><td>ATmega32U4 (5V, 16MHz)</td></tr>
+    <tr><td>Tools → Port</td><td>对应串口（Windows: COMx / macOS: /dev/cu.usbmodemXXX）</td></tr>
+  </table>
+</div>
+
+<div class="substep">
+  <h3>7.4 执行烧录</h3>
+  <p>点击右上角 <strong>→ Upload</strong> 按钮。</p>
+  <p>Pro Micro 的烧录有一个特殊之处：它需要自动复位进入 bootloader 才能接收代码。如果看到：</p>
+  <div class="code-block">Connecting to programmer...<br>PORTS {COM4} / {} => {}<br>PORTS {COM4} / {} => {COM4}<br>Found upload port: COM4<br>Uploading...</div>
+  <p>说明一切正常，等待 <code>Done uploading</code>。</p>
+
+  <div class="warning">
+    <strong>如果上传失败（常见）</strong>，出现 <code>port not found</code> 或长时间卡住不动：在 IDE 底部显示 <code>Compiling...</code> 完成后、<code>Uploading...</code> 出现前（或出现瞬间），<strong>快速按一下 Pro Micro 板上的 RST 按钮</strong>（位于 Micro USB 口旁边的小按钮）。这是给 Pro Micro 手动复位进入 bootloader 模式。<br><br>
+    另一种方法：快速短接 RST 引脚和 GND 两次（相当于双击复位），进入 8 秒 bootloader 模式。
+  </div>
+</div>
+
+</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- 步骤 8：测试 -->
+<!-- ============================================================ -->
+<div class="step" id="s8">
+<div class="step-header"><span class="step-num">8</span> 功能测试</div>
+<div class="step-body">
+
+<div class="substep">
+  <h3>8.1 串口监视器测试</h3>
+  <ol style="margin:8px 0 8px 20px;">
+    <li>接收端 Pro Micro 插着电脑 USB，不要拔</li>
+    <li>Arduino IDE → Tools → <strong>Serial Monitor</strong>（或点右上角放大镜图标）</li>
+    <li>右下角波特率选 <strong>9600</strong></li>
+    <li>发射端装好 CR2032 电池，打开开关</li>
+    <li>按一下发射端的 "下一页" 按钮 → 串口监视器应输出：
+      <div class="code-block">→ 下一页 (Page Down)</div>
+    </li>
+    <li>按一下 "上一页" 按钮 → 串口监视器应输出：
+      <div class="code-block">← 上一页 (Page Up)</div>
+    </li>
+  </ol>
+  <div class="note">如果串口没有任何输出，检查：① 发射端电池有电吗？ ② 两个天线都接了吗？ ③ 接收端 D2 接线对吗？</div>
+</div>
+
+<div class="substep">
+  <h3>8.2 PPT 实测</h3>
+  <ol style="margin:8px 0 8px 20px;">
+    <li>关闭串口监视器（不然键盘事件可能被串口拦截）</li>
+    <li>打开 PowerPoint、WPS、Google Slides 或任意 PDF</li>
+    <li>全屏播放 → 按 "下一页" → 翻到下一页</li>
+    <li>按 "上一页" → 回到上一页</li>
+  </ol>
+  <div class="tip">如果串口正常但 PPT 不翻页：打开记事本，按发射端按键，看光标是否跳动。如果串口输出正常但按键不发生，可能是 <code>Keyboard.h</code> 未正确初始化——重新烧录接收端固件。</div>
+</div>
+
+<div class="substep">
+  <h3>8.3 配对测试（首次使用自动完成）</h3>
+  <p>接收端首次上电（EEPROM 无配对信息），自动进入配对模式。此时：</p>
+  <ol style="margin:8px 0 8px 20px;">
+    <li>按住发射端的<strong>两个按键同时</strong>不放</li>
+    <li>等待 5 秒以上</li>
+    <li>接收端 LED <strong>慢闪 5 次</strong> → 配对成功</li>
+    <li>串口监视器输出：<code>*** 配对成功！新设备 ID: 0xXXXX</code></li>
+    <li>之后只有这个遥控器能控制这台接收端</li>
+  </ol>
+</div>
+
+</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- 步骤 9：焊接装壳 -->
+<!-- ============================================================ -->
+<div class="step" id="s9">
+<div class="step-header"><span class="step-num">9</span> 焊接与装壳（最终成品）</div>
+<div class="step-body">
+
+<div class="substep">
+  <h3>9.1 发射端焊接</h3>
+  <p>确认面包板测试一切正常后，开始焊接：</p>
+  <ol style="margin:8px 0 8px 20px;">
+    <li>将 ATtiny85 插进 DIP-8 IC 座（<strong>不要直接把芯片焊在板上</strong>，以后方便拔下来重新烧录）</li>
+    <li>IC 座焊到一小块洞洞板（万用板）上</li>
+    <li>FS1000A、电池座、按键、电容、电阻依次焊上</li>
+    <li>天线焊在 FS1000A 的 ANT 焊盘</li>
+    <li>检查焊接是否有短路（用万用表蜂鸣档测相邻焊点）</li>
+    <li>装入外壳，两个按键从面板孔露出</li>
+  </ol>
+  <div class="ascii" style="font-size:.75em; line-height:1.3;">
+  焊接顺序建议（发射端）：
+  IC座 ──→ 按键 ×2 ──→ FS1000A ──→ 电容 ──→ 电阻 ──→ 电池座 ──→ 天线
+  </div>
+</div>
+
+<div class="substep">
+  <h3>9.2 接收端焊接</h3>
+  <ol style="margin:8px 0 8px 20px;">
+    <li>将 XY-MK-5V 用热熔胶或双面胶粘在 Pro Micro 背面</li>
+    <li>按接线表焊接 DATA、VCC、GND 三根线</li>
+    <li>LED + 220Ω 电阻串联，焊到 D7 和 GND</li>
+    <li>天线焊到 XY-MK-5V 的 ANT 焊盘</li>
+    <li>套入热缩管或 3D 打印外壳，露出 Micro USB 口和 LED</li>
+  </ol>
+</div>
+
+<div class="substep">
+  <h3>9.3 焊接完成后的最终检查</h3>
+  <ol style="margin:8px 0 8px 20px;">
+    <li>用万用表蜂鸣档：测 VCC 和 GND 有没有短路（蜂鸣 = 短路 = 有危险！）</li>
+    <li>所有焊点是否光滑饱满、无虚焊</li>
+    <li>发射端装电池、开开关，LED（如果有）是否亮</li>
+    <li>接收端插电脑，LED 是否启动闪亮</li>
+    <li>再跑一遍步骤 8 的测试</li>
+  </ol>
+</div>
+
+</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- 步骤 10：常见问题 -->
+<!-- ============================================================ -->
+<div class="step" id="s10">
+<div class="step-header"><span class="step-num">🔧</span> 常见问题排查</div>
+<div class="step-body">
+
+<div class="substep">
+  <h3>Q1: 烧录 ATtiny85 时报错 <code>avrdude: Yikes! Invalid device signature</code></h3>
+  <p><strong>原因：</strong>接线错误或芯片未识别。</p>
+  <p><strong>解决：</strong></p>
+  <ol style="margin:8px 0 8px 20px;">
+    <li>逐一检查 D13→PB2, D12→PB1, D11→PB0, D10→PB5(RESET), 5V→VCC, GND→GND</li>
+    <li>检查 10µF 电容是否接在 UNO RESET 和 GND 之间（长脚 RESET，短脚 GND）</li>
+    <li>检查 ATtiny85 是否插反（缺口方向和 IC 座缺口应对齐）</li>
+    <li>换几根杜邦线（可能某根内部断了）</li>
+  </ol>
+</div>
+
+<div class="substep">
+  <h3>Q2: 发射端距离太近（1米以内才有效）</h3>
+  <p><strong>原因：</strong>天线问题或供电不足。</p>
+  <p><strong>解决：</strong></p>
+  <ol style="margin:8px 0 8px 20px;">
+    <li>天线是否焊好？长度是否是 17.3cm？是否拉直？</li>
+    <li>100µF 电容是否焊在 FS1000A 的 VCC 和 GND 之间？</li>
+    <li>CR2032 电池电量是否充足？用万用表测电压，应 > 2.8V</li>
+    <li>环境是否有强 433MHz 干扰？（车库门遥控器、气象站等也在这个频段）</li>
+  </ol>
+</div>
+
+<div class="substep">
+  <h3>Q3: 串口监视器没有任何输出</h3>
+  <p><strong>原因：</strong>通讯链路断了。</p>
+  <p><strong>解决：</strong></p>
+  <ol style="margin:8px 0 8px 20px;">
+    <li>接收端 Pro Micro 烧录成功了吗？</li>
+    <li>XY-MK-5V 的 DATA 是否接在 Pro Micro D2？</li>
+    <li>发射端有电吗？（电池有电、开关打开）</li>
+    <li>发射端固件烧录成功了吗？</li>
+    <li>用万用表测 Pro Micro VCC 和 GND 之间是否为 5V</li>
+    <li>把两个天线靠近到 10cm 试试（距离太远 + 无天线 = 收不到）</li>
+  </ol>
+</div>
+
+<div class="substep">
+  <h3>Q4: 串口显示 <code>→ 下一页</code> 但 PPT 不翻页</h3>
+  <p><strong>原因：</strong>USB HID 键盘功能未生效。</p>
+  <p><strong>解决：</strong></p>
+  <ol style="margin:8px 0 8px 20px;">
+    <li>关闭串口监视器再试（串口打开时可能影响 HID）</li>
+    <li>拔掉 Pro Micro，等 3 秒，重新插入</li>
+    <li>打开记事本 → 按发射端按钮 → 光标是否跳动？</li>
+    <li>如果串口正常但 HID 不工作，检查 Board 是否选对了（必须是 ATmega32U4 系列）</li>
+    <li>重新烧录接收端固件</li>
+  </ol>
+</div>
+
+<div class="substep">
+  <h3>Q5: Pro Micro 烧录失败 / 找不到端口</h3>
+  <p><strong>原因：</strong>Pro Micro 没有进入 bootloader 模式。</p>
+  <p><strong>解决：</strong></p>
+  <ol style="margin:8px 0 8px 20px;">
+    <li>在 IDE 显示 <code>Uploading...</code> 的瞬间，快速按一下 RST 按钮</li>
+    <li>或者：IDE 菜单 → Sketch → Upload 后紧盯状态栏，一出现 "PORTS" 字样就按 RST</li>
+    <li>终极方法：拔 USB → 按住 RST 不放 → 插 USB → 松开 RST → 立即点 Upload</li>
+  </ol>
+</div>
+
+<div class="substep">
+  <h3>Q6: 焊完后插电冒烟/发烫</h3>
+  <p><strong>立即拔掉电源！</strong></p>
+  <ol style="margin:8px 0 8px 20px;">
+    <li>用万用表蜂鸣档测 VCC 和 GND 是否短路</li>
+    <li>逐个检查每个焊点是否有锡渣搭桥短路</li>
+    <li>检查电容是否焊反（长脚正极、短脚负极）</li>
+    <li>检查芯片方向是否插反</li>
+  </ol>
+</div>
+
+</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- 底部 -->
+<!-- ============================================================ -->
+<footer>
+  <p>433MHz 无线 PPT 翻页器 — 烧录全流程指南</p>
+  <p>更新于 2025年5月</p>
+</footer>
+
+</div>
+
+</body>
+</html>
