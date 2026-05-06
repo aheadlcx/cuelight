@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>发射端组装详细说明 — 433MHz PPT翻页器</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:-apple-system,"Microsoft YaHei","PingFang SC",sans-serif;background:#f5f5f5;color:#222;line-height:1.8;padding-bottom:60px}
+  .container{max-width:1000px;margin:0 auto;padding:0 20px}
+  .hero{background:linear-gradient(135deg,#1a1a2e 0%,#16213e 40%,#0f3460 100%);color:#fff;padding:40px 0 32px;text-align:center}
+  .hero h1{font-size:1.8em;margin-bottom:6px}
+  .hero p{opacity:.8;font-size:.95em}
+
+  .step{background:#fff;border-radius:8px;margin:20px 0;box-shadow:0 1px 3px rgba(0,0,0,.08);overflow:hidden}
+  .step-header{background:#0f3460;color:#fff;padding:12px 24px;font-size:1.2em;font-weight:700;display:flex;align-items:center;gap:12px}
+  .step-num{background:rgba(255,255,255,.2);width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1em;flex-shrink:0}
+  .step-body{padding:24px}
+
+  h3{font-size:1.05em;color:#0f3460;border-left:3px solid #0f3460;padding-left:10px;margin:20px 0 10px}
+  h3:first-child{margin-top:0}
+
+  .note,.warning,.tip{border-radius:6px;padding:12px 16px;margin:12px 0;font-size:.9em}
+  .note{background:#e3f2fd;border-left:4px solid #2196f3}
+  .warning{background:#fff3e0;border-left:4px solid #ff9800}
+  .tip{background:#e8f5e9;border-left:4px solid #4caf50}
+  .note::before{content:"📌 ";font-weight:bold}
+  .warning::before{content:"⚠️ ";font-weight:bold}
+  .tip::before{content:"💡 ";font-weight:bold}
+
+  .ascii{background:#1a1a2e;color:#a0ffa0;font-family:"Courier New",monospace;font-size:.72em;line-height:1.25;padding:10px 14px;margin:10px 0;border-radius:4px;white-space:pre;overflow-x:auto}
+
+  .part-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin:14px 0}
+  .part-card{border:1px solid #e0e0e0;border-radius:8px;padding:6px;background:#fafafa;overflow:hidden}
+  .part-card .img-wrap{background:#fff;border-radius:4px;text-align:center;min-height:200px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+  .part-card .img-wrap img{max-width:100%;max-height:240px;object-fit:contain}
+  .part-card .img-wrap .ascii-fb{display:none;font-size:.6em;text-align:left}
+  .part-card .img-wrap img.error+.ascii-fb,
+  .part-card .img-wrap img[data-failed]+.ascii-fb{display:block}
+  .part-card .info{padding:10px 8px 6px}
+  .part-card .info h4{font-size:.92em;color:#0f3460;margin-bottom:4px}
+  .part-card .info .label{font-size:.78em;color:#888;float:right;margin-top:2px}
+  .part-card .info .desc{font-size:.82em;color:#555;line-height:1.5}
+  .part-card .info .buy{font-size:.78em;margin-top:6px}
+  .part-card .info .buy a{color:#0f3460;margin-right:10px}
+
+  table{width:100%;border-collapse:collapse;margin:8px 0 16px;font-size:.88em}
+  th{background:#0f3460;color:#fff;padding:8px 12px;text-align:left}
+  td{padding:7px 12px;border-bottom:1px solid #eee}
+  tr:nth-child(even){background:#f9f9f9}
+
+  .checklist{list-style:none;padding:0}
+  .checklist li{padding:4px 0}
+  .checklist li::before{content:"☐ ";color:#888}
+
+  .flow{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:8px 0;font-size:.85em}
+  .flow-box{background:#e3f2fd;border:1px solid #90caf9;border-radius:6px;padding:5px 12px;white-space:nowrap}
+  .flow-arrow{color:#0f3460;font-weight:bold}
+
+  .section-title{font-size:1.15em;color:#0f3460;margin:24px 0 12px;padding:8px 0;border-bottom:2px solid #0f3460}
+
+  footer{text-align:center;padding:30px 0 10px;color:#999;font-size:.85em}
+
+  @media(max-width:640px){
+    .hero h1{font-size:1.3em}
+    .part-grid{grid-template-columns:1fr}
+    .flow{flex-direction:column;align-items:flex-start}
+    .flow-arrow{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="container">
+    <h1>发射端组装详细说明</h1>
+    <p>从零开始焊接一个完整的 433MHz 手持 PPT 翻页遥控器 · 每样物料均附实物图</p>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- ============================================================ -->
+<div class="step">
+<div class="step-header"><span class="step-num">0</span> 物料全家福 — 11 样元件实物对照</div>
+<div class="step-body">
+
+<div class="warning">
+<strong>焊接前必读：先在面包板上搭电路 → 烧录固件 → 测试通过 → 再焊接。</strong><br>
+不要拿到元件就焊！万一固件烧录或接线出问题，焊好的板子很难改。
+</div>
+
+<div class="section-title">🔵 核心元件</div>
+
+<div class="part-grid">
+
+<!-- 1. ATtiny85 -->
+<div class="part-card">
+  <div class="img-wrap">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/ATtiny85-20PU.jpg/640px-ATtiny85-20PU.jpg"
+         alt="ATtiny85-20PU DIP-8 实物图"
+         onerror="this.classList.add('error');this.setAttribute('data-failed','1');this.nextElementSibling.style.display='block'">
+    <div class="ascii-fb">        缺口朝左(第1脚标记)
+       ┌─────────────┐
+     1 │●            │ 8
+     2 │             │ 7
+     3 │  ATtiny85   │ 6
+     4 │             │ 5
+       └─────────────┘
+        8脚黑色IC DIP-8
+        顶刻: ATtiny85 20PU</div>
+  </div>
+  <div class="info">
+    <h4>① ATtiny85-20PU <span class="label">×1 · ¥5</span></h4>
+    <div class="desc">8脚直插MCU，是发射端的大脑。芯片顶部激光刻字 <code>ATtiny85</code> 和 <code>20PU</code>，一端有半圆形缺口标记第1脚。</div>
+    <div class="buy">📷 <a href="https://item.szlcsc.com/1052792.html" target="_blank">立创商城</a> 淘宝搜：<code>ATtiny85 DIP 直插</code></div>
+  </div>
+</div>
+
+<!-- 2. FS1000A -->
+<div class="part-card">
+  <div class="img-wrap">
+    <img src="https://components101.com/sites/default/files/component_pin/433-MHz-RF-Transmitter-Module-Pinout_0.png"
+         alt="FS1000A 433MHz 发射模块实物图"
+         onerror="this.classList.add('error');this.setAttribute('data-failed','1');this.nextElementSibling.style.display='block'">
+    <div class="ascii-fb">       ┌──────────────────┐
+       │   ████ 晶振       │
+       │           线圈    │
+       │  ○ DATA           │
+       │  ○ VCC      [ANT] │
+       │  ○ GND            │
+       └──────────────────┘
+        蓝/绿色小方板 19×19mm
+        3根排针: DATA/VCC/GND</div>
+  </div>
+  <div class="info">
+    <h4>② FS1000A 发射模块 <span class="label">×1 · ¥2</span></h4>
+    <div class="desc">433MHz ASK 发射模块，把电信号变成无线电波发出去。板上有一个晶振和铜线圈天线走线，另有ANT焊盘接外置天线。</div>
+    <div class="buy">📷 <a href="https://components101.com/modules/433-mhz-rf-transmitter-module" target="_blank">Components101</a> | <a href="https://wiki.kewl.org/interfaces:fs1000a" target="_blank">Kewl Wiki</a> 淘宝搜：<code>FS1000A 433M</code></div>
+  </div>
+</div>
+
+<!-- 3. DIP-8 IC座 -->
+<div class="part-card">
+  <div class="img-wrap">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/DIP-8_IC_socket.jpg/640px-DIP-8_IC_socket.jpg"
+         alt="DIP-8 IC座 照片"
+         onerror="this.classList.add('error');this.setAttribute('data-failed','1');this.nextElementSibling.style.display='block'">
+    <div class="ascii-fb">        缺口(第1脚标记)
+       ┌─────────────┐
+       │○  ○  ○  ○  │
+       │○  ○  ○  ○  │
+       └─────────────┘
+        黑色塑料 8孔插座
+        孔间距 2.54mm</div>
+  </div>
+  <div class="info">
+    <h4>③ DIP-8 IC 座 <span class="label">×1 · ¥0.3</span></h4>
+    <div class="desc">8孔黑色塑料插座，一端有缺口标第1脚方向。ATtiny85插进去而不是直接焊在板上，方便以后拔下来重新烧录。</div>
+    <div class="buy">淘宝搜：<code>DIP8 IC座</code></div>
+  </div>
+</div>
+
+<!-- 4. CR2032 电池座（带开关） -->
+<div class="part-card">
+  <div class="img-wrap">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/CR2032_battery_holder_with_switch.jpg/640px-CR2032_battery_holder_with_switch.jpg"
+         alt="CR2032 电池座 带开关 实物图"
+         onerror="this.classList.add('error');this.setAttribute('data-failed','1');this.nextElementSibling.style.display='block'">
+    <div class="ascii-fb">       ┌──────────────┐
+       │   ┌───────┐  │
+       │   │ ON/OFF│  │
+       │   └───────┘  │
+       │  ┌─────────┐ │
+       │  │CR2032   │ │
+       │  │  3V     │ │
+       │  └─────────┘ │
+       │  +红线 -黑线  │
+       └──────────────┘
+       圆形塑料座 ≈22mm
+       带拨动开关</div>
+  </div>
+  <div class="info">
+    <h4>④ CR2032 电池座（带开关） <span class="label">×1 · ¥1</span></h4>
+    <div class="desc">圆形塑料底座带 ON/OFF 拨动开关。引出两根线：红色(+)、黑色(-)。不使用时关掉开关省电。</div>
+    <div class="buy">淘宝搜：<code>CR2032 电池座 开关</code></div>
+  </div>
+</div>
+
+<!-- 5. CR2032 电池 -->
+<div class="part-card">
+  <div class="img-wrap">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/Battery-lithium-cr2032.jpg/640px-Battery-lithium-cr2032.jpg"
+         alt="CR2032 纽扣电池 实物图"
+         onerror="this.classList.add('error');this.setAttribute('data-failed','1');this.nextElementSibling.style.display='block'">
+    <div class="ascii-fb">       正面(+)         侧面
+      ┌────────┐    ┌──────┐
+      │CR2032  │    │ ████ │
+      │  3V    │    └──────┘
+      └────────┘     3.2mm
+       20mm 银色圆形</div>
+  </div>
+  <div class="info">
+    <h4>⑤ CR2032 纽扣电池 <span class="label">×1 · ¥2</span></h4>
+    <div class="desc">3V 锂锰纽扣电池，直径20mm。电脑主板、车钥匙里那种。正极面标注 <code>CR2032 3V</code>，容量约 220mAh。</div>
+    <div class="buy">📷 <a href="https://en.wikipedia.org/wiki/File:Battery-lithium-cr2032.jpg" target="_blank">Wikipedia</a> 淘宝搜：<code>CR2032 纽扣电池</code></div>
+  </div>
+</div>
+
+<!-- 6. 轻触开关 -->
+<div class="part-card">
+  <div class="img-wrap">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/Tact_switches.JPG/640px-Tact_switches.JPG"
+         alt="6x6mm 轻触开关 实物图"
+         onerror="this.nextElementSibling.style.display='block'">
+    <div class="ascii-fb" style="display:none">       俯视            侧视
+      ┌──────┐       ┌──────┐
+      │ ╭──╮ │       │ ●    │
+      │ ╰──╯ │ ←按钮  ├──────┤
+      ├┈┈┈┈┈┤       │      │
+      │●    ●│       └──────┘
+      │●    ●│
+      └──────┘  4脚 对角导通</div>
+  </div>
+  <div class="info">
+    <h4>⑥ 6×6mm 轻触开关 <span class="label">×2 · ¥0.4</span></h4>
+    <div class="desc">方形微动按键，按下有清脆"咔嗒"手感。4个引脚中<strong>对角两两内部连通</strong>，用万用表蜂鸣档可以测出来。</div>
+    <div class="buy">📷 <a href="https://commons.wikimedia.org/wiki/File:Tact_switches.JPG" target="_blank">Wikimedia</a> 淘宝搜：<code>6x6 轻触开关</code></div>
+  </div>
+</div>
+
+<!-- 7. 10kΩ 电阻 -->
+<div class="part-card">
+  <div class="img-wrap">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Through-hole_resistors.jpg/640px-Through-hole_resistors.jpg"
+         alt="直插电阻 实物图"
+         onerror="this.classList.add('error');this.setAttribute('data-failed','1');this.nextElementSibling.style.display='block'">
+    <div class="ascii-fb">      色环: 棕 黑 橙 金
+      ┌──────────────┐
+    ──┤██████████████├──
+      └──────────────┘
+        10kΩ ±5%  1/4W
+      棕(1)黑(0)橙(×1k)金(±5%)</div>
+  </div>
+  <div class="info">
+    <h4>⑦ 10kΩ 电阻 <span class="label">×2 · ¥0.2</span></h4>
+    <div class="desc">米色圆柱体，4条色环。阻值10kΩ，精度±5%。配合ATtiny85内部上拉做按键检测。没有正负极之分。</div>
+    <div class="buy">淘宝搜：<code>10k 电阻 1/4W</code></div>
+  </div>
+</div>
+
+<!-- 8. 100µF 电解电容 -->
+<div class="part-card">
+  <div class="img-wrap">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Electrolytic_capacitors-P1090328.JPG/640px-Electrolytic_capacitors-P1090328.JPG"
+         alt="电解电容 实物图"
+         onerror="this.classList.add('error');this.setAttribute('data-failed','1');this.nextElementSibling.style.display='block'">
+    <div class="ascii-fb">        ┌────┐
+        │····│ ← 灰色负号带
+        │100 │   长脚 = 正极(+)
+        │ µF │   短脚 = 负极(-)
+        │16V │
+        │    │
+      ──┴────┴──
+      +        -</div>
+  </div>
+  <div class="info">
+    <h4>⑧ 100µF 16V 电解电容 <span class="label">×1 · ¥0.3</span></h4>
+    <div class="desc">圆柱形铝壳，侧面灰色条纹标记负极。FS1000A发射瞬间电流大，这个电容当"小水库"稳压。<strong>极性接反会爆！</strong></div>
+    <div class="buy">📷 <a href="https://commons.wikimedia.org/wiki/File:Electrolytic_capacitors-P1090328.JPG" target="_blank">CC0 照片</a> 淘宝搜：<code>100uF 电解电容 16V</code></div>
+  </div>
+</div>
+
+<!-- 9. 天线导线 -->
+<div class="part-card">
+  <div class="img-wrap">
+    <div class="ascii-fb" style="display:block;font-size:.7em;color:#a0ffa0;background:#1a1a2e;padding:20px;border-radius:4px;line-height:1.4">
+   ══════════════════════ 约 17.3cm
+    单芯铜导线，一端剥皮 3mm
+    焊在 FS1000A 的 ANT 焊盘上
+
+    材料：剥一段废网线即可
+          或者用杜邦线剪一段</div>
+  </div>
+  <div class="info">
+    <h4>⑨ 天线导线 17.3cm <span class="label">×1 · ¥0</span></h4>
+    <div class="desc">433MHz 的 1/4 波长 = 17.3cm。用精确尺量，不要估计。偏长偏短都会降低遥控距离。</div>
+    <div class="buy">废网线剥一根即可，免费</div>
+  </div>
+</div>
+
+<!-- 10. 洞洞板 -->
+<div class="part-card">
+  <div class="img-wrap">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Perfboard_with_components.jpg/640px-Perfboard_with_components.jpg"
+         alt="洞洞板（万用板）实物图"
+         onerror="this.classList.add('error');this.setAttribute('data-failed','1');this.nextElementSibling.style.display='block'">
+    <div class="ascii-fb">      ┌──────────────┐
+      │●●●●●●●●●●●●●●│
+      │●●●●●●●●●●●●●●│
+      │●●●●●●●●●●●●●●│
+      │●●●●●●●●●●●●●●│
+      │●●●●●●●●●●●●●●│
+      └──────────────┘
+      单面覆铜 焊盘间距2.54mm
+      约 30×50mm 即可</div>
+  </div>
+  <div class="info">
+    <h4>⑩ 洞洞板（万用板） <span class="label">×1 · ¥1</span></h4>
+    <div class="desc">单面覆铜板，焊盘间距2.54mm。所有元件焊在这块板上。裁一块约30×50mm就够了。</div>
+    <div class="buy">📷 <a href="https://commons.wikimedia.org/wiki/Category:Perfboard" target="_blank">Wikimedia</a> 淘宝搜：<code>洞洞板 单面 5x7</code></div>
+  </div>
+</div>
+
+<!-- 11. 外壳 -->
+<div class="part-card">
+  <div class="img-wrap">
+    <div class="ascii-fb" style="display:block;font-size:.7em;color:#a0ffa0;background:#1a1a2e;padding:20px;border-radius:4px;line-height:1.4">
+       ┌──────────────────┐
+       │  ┌─────┐┌─────┐  │
+       │  │  ○  ││  ○  │  │ ← 两个按键孔
+       │  │上一页││下一页│  │
+       │  └─────┘└─────┘  │
+       │                  │
+       │      [天线孔]     │
+       └──────────────────┘
+         两键遥控器外壳
+         3D 打印 或 ABS 成品</div>
+  </div>
+  <div class="info">
+    <h4>⑪ 外壳 <span class="label">×1 · ¥5</span></h4>
+    <div class="desc">两键遥控器外壳，面板有两个按键孔和一个天线孔。可以3D打印或淘宝买成品。MakerWorld有现成FS1000A外壳STL文件。</div>
+    <div class="buy">淘宝搜：<code>DIY遥控器外壳 两键</code> | <a href="https://makerworld.com.cn/zh/models/542175-fs1000a-433mhz-fa-she-qi-wai-ke" target="_blank">MakerWorld STL</a></div>
+  </div>
+</div>
+
+</div>
+
+<div class="tip">如果某张实物照片加载不出来（国外服务器可能被墙），会自动显示 ASCII 示意图代替。重要物料都标注了淘宝关键词和参考链接，可以自行搜索看更多实物图。</div>
+
+</div>
+</div>
+
+<!-- ============================================================ -->
+<div class="step">
+<div class="step-header"><span class="step-num">→</span> 焊接总顺序</div>
+<div class="step-body">
+
+<h3>核心原则：矮的先焊 → 高的后焊 → 最脆的最后焊</h3>
+<div class="flow">
+  <span class="flow-box">1. IC座(最矮)</span><span class="flow-arrow">→</span>
+  <span class="flow-box">2. 电阻×2(矮)</span><span class="flow-arrow">→</span>
+  <span class="flow-box">3. 开关×2(中)</span><span class="flow-arrow">→</span>
+  <span class="flow-box">4. FS1000A(中)</span><span class="flow-arrow">→</span>
+  <span class="flow-box">5. 电容(高)</span><span class="flow-arrow">→</span>
+  <span class="flow-box">6. 电池座(大)</span><span class="flow-arrow">→</span>
+  <span class="flow-box">7. 天线(脆)</span><span class="flow-arrow">→</span>
+  <span class="flow-box">8. 插芯片</span>
+</div>
+
+</div>
+</div>
+
+<!-- ============================================================ -->
+<div class="step">
+<div class="step-header"><span class="step-num">1</span> 焊 IC 座</div>
+<div class="step-body">
+
+<h3>为什么先焊它</h3>
+<p>IC 座最矮，所有其他元件都围绕它布局。焊好 IC 座就有了"中心参考点"。</p>
+
+<div class="ascii">洞洞板布局（俯视）：
+
+        ┌─────────────────────────┐
+        │                         │
+        │      [IC座] ← 缺口朝上  │
+        │       ○ ○ ○ ○          │
+        │       ○ ○ ○ ○          │
+        │                         │
+        └─────────────────────────┘
+         IC座缺口 ↔ ATtiny85缺口 方向一致</div>
+
+<h3>操作</h3>
+<ol>
+  <li>IC 座 8 脚穿过洞洞板 → 先焊<strong>对角两个脚</strong>固定 → 确认紧贴板面 → 焊完剩余 6 脚</li>
+  <li>IC 座缺口方向：建议朝向板子边缘，方便以后插拔芯片</li>
+</ol>
+
+</div>
+</div>
+
+<!-- ============================================================ -->
+<div class="step">
+<div class="step-header"><span class="step-num">2</span> 焊 10kΩ 电阻 ×2</div>
+<div class="step-body">
+
+<div class="ascii">接线：
+        缺口→
+┌────[R1:10kΩ]────┐   ┌─────────┐
+│                 │   │ 1●    8 │
+ 按键1焊点     IC座脚5│ 2     7 │
+                      │ 3     6 │
+┌────[R2:10kΩ]────┐   │ 4     5 │──R2──按键2焊点
+│                 │   └─────────┘
+ 按键2焊点     IC座脚6
+
+R1: IC座脚5(PB0) → 按键1   R2: IC座脚6(PB1) → 按键2</div>
+
+<ol>
+  <li>电阻<strong>没有正负极</strong>，方向任意</li>
+  <li>平贴在板上，焊好后剪掉背面多余引脚</li>
+  <li>万用表蜂鸣档确认电阻→IC座脚5/6 导通</li>
+</ol>
+
+</div>
+</div>
+
+<!-- ============================================================ -->
+<div class="step">
+<div class="step-header"><span class="step-num">3</span> 焊轻触开关 ×2</div>
+<div class="step-body">
+
+<div class="ascii">布局（按键间距 15-20mm）：
+┌────────────────────────────┐
+│      [IC座]                │
+│       ○ ○ ○ ○             │
+│       ○ ○ ○ ○             │
+│              R1     R2     │
+│    ┌───────[□]───[□]────┐ │
+│    │       K1     K2    │ │
+│    │    "上一页" "下一页"  │ │
+│    └───────[□]───[□]────┘ │
+│                   │        │
+│              GND总线       │
+└────────────────────────────┘</div>
+
+<ol>
+  <li>用万用表蜂鸣档找到<strong>按下时导通</strong>的那两个对角脚</li>
+  <li>一脚→电阻→IC座脚5/6，另一脚→GND</li>
+</ol>
+
+</div>
+</div>
+
+<!-- ============================================================ -->
+<div class="step">
+<div class="step-header"><span class="step-num">4</span> 焊 FS1000A 发射模块</div>
+<div class="step-body">
+
+<div class="ascii">FS1000A 布局：
+┌──────────────────────────────┐
+│ FS1000A                      │
+│ ┌──────────┐     [IC座]      │
+│ │ [ANT]    │     ○ ○ ○ ○     │
+│ │          │     ○ ○ ○ ○     │
+│ │DATA──────┼─────→ 脚3(PB4) │
+│ │VCC ──────┼─────→ VCC总线   │
+│ │GND ──────┼─────→ GND总线   │
+│ └──────────┘                 │
+│  天线朝边缘→                 │
+└──────────────────────────────┘</div>
+
+<table>
+  <tr><th>FS1000A引脚</th><th>连接目标</th><th>说明</th></tr>
+  <tr><td>DATA</td><td>IC座脚3 (PB4)</td><td>ATtiny85发数据的线</td></tr>
+  <tr><td>VCC</td><td>VCC总线 (3V)</td><td>电源正极</td></tr>
+  <tr><td>GND</td><td>GND总线</td><td>共地</td></tr>
+  <tr><td>ANT</td><td>先留空</td><td>第7步再焊天线</td></tr>
+</table>
+<div class="warning"><strong>ANT焊盘朝向板子边缘</strong>，远离IC座和按键。天线需要空间。</div>
+
+</div>
+</div>
+
+<!-- ============================================================ -->
+<div class="step">
+<div class="step-header"><span class="step-num">5</span> 焊 100µF 电解电容</div>
+<div class="step-body">
+
+<h3>为什么必须加这个电容</h3>
+<p>FS1000A 发射瞬间电流 20-30mA。CR2032 内阻大、瞬间供不上电。电容当"小水库"：发射时放电、不发射时充电。<strong>没有它，遥控距离严重缩水。</strong></p>
+
+<div class="ascii">电容紧贴 FS1000A 放置：
+  FS1000A
+  ┌──────────┐     ┌──┐
+  │VCC───────┼──┬──│+ │── VCC总线
+  │GND───────┼──┼──│- │── GND总线
+  └──────────┘  │  └──┘
+                电容(越近越好)</div>
+
+<div class="warning"><strong>极性绝对不能接反！</strong> 长脚=正极接VCC，短脚=负极接GND。灰色条纹侧是负极。接反通电会爆！</div>
+
+</div>
+</div>
+
+<!-- ============================================================ -->
+<div class="step">
+<div class="step-header"><span class="step-num">6</span> 焊电池座</div>
+<div class="step-body">
+<ol>
+  <li>红线(+) → VCC总线，黑线(-) → GND总线</li>
+  <li>热熔胶或螺丝固定电池座</li>
+  <li><strong>焊完立即用万用表蜂鸣档测 VCC-GND 之间是否短路</strong></li>
+</ol>
+<div class="warning"><strong>蜂鸣 = 短路 = 不能通电！</strong>听到"哔——"声立即排查焊点是否有锡渣搭桥。</div>
+</div>
+</div>
+
+<!-- ============================================================ -->
+<div class="step">
+<div class="step-header"><span class="step-num">7</span> 焊天线</div>
+<div class="step-body">
+<h3>天线长度 = 17.3cm（433MHz 的 1/4 波长）</h3>
+<p>用尺子精确量取，不要估计。一端剥皮3mm焊在FS1000A的ANT焊盘上，尽量拉直。</p>
+<div class="tip">装入外壳时天线可从开孔伸出（最佳），也可盘在壳内（距离降约20%）。</div>
+</div>
+</div>
+
+<!-- ============================================================ -->
+<div class="step">
+<div class="step-header"><span class="step-num">8</span> 插入 ATtiny85 芯片</div>
+<div class="step-body">
+<div class="warning"><strong>永远不要在通电状态下插拔芯片！</strong>确认电池已取出、开关已关。</div>
+<ol>
+  <li>芯片半圆缺口 ↔ IC座半圆缺口，方向对齐</li>
+  <li>8个引脚均匀按入，确认完全插到底</li>
+</ol>
+</div>
+</div>
+
+<!-- ============================================================ -->
+<div class="step">
+<div class="step-header"><span class="step-num">✓</span> 通电前安全检查清单（逐条用万用表确认）</div>
+<div class="step-body">
+<ul class="checklist">
+  <li>蜂鸣档测 <strong>VCC 和 GND</strong> → 不蜂鸣（不短路）</li>
+  <li>蜂鸣档测 <strong>IC座脚4 和 GND</strong> → 蜂鸣（导通）</li>
+  <li>蜂鸣档测 <strong>IC座脚8 和 VCC</strong> → 蜂鸣（导通）</li>
+  <li>蜂鸣档测 <strong>IC座脚3 和 FS1000A DATA</strong> → 蜂鸣（导通）</li>
+  <li>电容 <strong>长脚→VCC</strong>，短脚→GND</li>
+  <li>按键按下去 → 电阻 → IC座脚5/6 → 蜂鸣导通</li>
+  <li>芯片方向正确、插紧了</li>
+  <li>天线焊牢、长度 17.3cm</li>
+</ul>
+<div class="tip">全部勾选通过 → 装电池 → 开开关 → 按按键就能发射信号了。</div>
+</div>
+</div>
+
+<!-- ============================================================ -->
+<div class="step">
+<div class="step-header"><span class="step-num">9</span> 装入外壳</div>
+<div class="step-body">
+<ol>
+  <li><strong>先测试功能完全正常</strong>（参考烧录指南步骤8：串口监视器+PPT实测）</li>
+  <li>洞洞板对齐外壳按键孔和天线孔，热熔胶点几滴固定</li>
+  <li>按键手感正常、不卡键，盖上外壳</li>
+</ol>
+</div>
+</div>
+
+<!-- ============================================================ -->
+<div class="step">
+<div class="step-header"><span class="step-num">🔧</span> 常见焊接问题</div>
+<div class="step-body">
+<h3>通电无反应</h3><p>虚焊/短路。万用表逐条测每条连线是否导通。电池电压>2.8V？</p>
+<h3>一装电池就发烫</h3><p style="color:red;font-weight:bold">立即断电！</p><p>VCC-GND短路，蜂鸣档排查。常见：焊锡搭桥、电容焊反。</p>
+<h3>遥控距离太短</h3><p>天线17.3cm？电容焊在FS1000A旁边？焊点松动？</p>
+<h3>某个按键失灵</h3><p>万用表确认按下时导通的对角脚，确认电阻两端导通。</p>
+<h3>焊盘脱落</h3><p>烙铁温度太高/时间太长。飞线替代。以后 300-350°C，每焊点≤3秒。</p>
+</div>
+</div>
+
+<footer>
+  <p>433MHz 无线 PPT 翻页器 — 发射端组装详细说明</p>
+  <p>每样物料均附实物图 | 搭配 <a href="../docs/flashing-guide.html">烧录指南</a> 一起使用 | 更新于 2025年5月</p>
+</footer>
+
+</div>
+
+<!-- onerror fallback script -->
+<script>
+document.querySelectorAll('img').forEach(function(img){
+  img.addEventListener('error', function(){
+    this.classList.add('error');
+    this.setAttribute('data-failed','1');
+    var fb = this.nextElementSibling;
+    if(fb && fb.classList.contains('ascii-fb')){
+      fb.style.display = 'block';
+    }
+  });
+  // Also check if image loaded successfully (no error within 3s)
+  setTimeout(function(){
+    if(img.complete && img.naturalWidth === 0 && !img.hasAttribute('data-failed')){
+      img.setAttribute('data-failed','1');
+      var fb = img.nextElementSibling;
+      if(fb && fb.classList.contains('ascii-fb')){
+        fb.style.display = 'block';
+      }
+    }
+  }, 3000);
+});
+</script>
+
+</body>
+</html>
