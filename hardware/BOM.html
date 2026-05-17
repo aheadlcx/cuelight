@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BOM</title>
+<style>
+
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; line-height: 1.6; color: #333; background: #fff; }
+h1 { border-bottom: 2px solid #eee; padding-bottom: 8px; }
+h2 { border-bottom: 1px solid #eee; padding-bottom: 6px; margin-top: 32px; }
+h3 { margin-top: 24px; }
+code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; font-size: 0.9em; }
+pre { background: #f4f4f4; padding: 16px; border-radius: 6px; overflow-x: auto; border: 1px solid #e0e0e0; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; }
+th, td { border: 1px solid #ddd; padding: 8px 12px; text-align: left; }
+th { background: #f8f8f8; }
+a { color: #0366d6; }
+blockquote { border-left: 4px solid #ddd; margin: 0; padding: 0 16px; color: #666; }
+hr { border: none; border-top: 1px solid #eee; margin: 32px 0; }
+@media (prefers-color-scheme: dark) {
+  body { color: #e0e0e0; background: #1a1a1a; }
+  code { background: #2a2a2a; }
+  pre { background: #2a2a2a; border-color: #333; }
+  th { background: #222; }
+  th, td { border-color: #333; }
+  a { color: #58a6ff; }
+  h1, h2 { border-color: #333; }
+  blockquote { border-color: #444; color: #999; }
+  hr { border-color: #333; }
+}
+
+</style>
+</head>
+<body>
+<h1>物料清单（BOM）</h1>
+<blockquote>
+<p><strong>说明</strong>：每样物料均附带外观描述和照片参考链接，方便采购时辨认。照片链接优先使用立创商城、DigiKey 等稳定来源。</p>
+</blockquote>
+<hr />
+<h2>一、发射端（手持遥控器）</h2>
+<h3>1. 主控 MCU — ATtiny85-20PU（DIP-8）</h3>
+<p>| 项目 | 内容 |
+|------|------|
+| 数量 | 1 个 |
+| 单价 | ~¥5 |
+| 淘宝关键词 | <code>ATtiny85 DIP 直插</code> |
+| 立创商城 | <a href="https://item.szlcsc.com/1052792.html">C152270</a> |</p>
+<p><strong>外观描述：</strong> 黑色 8 脚直插 IC，约 10×7.6mm，一端有半圆形缺口标记第 1 脚。芯片顶部激光刻字 <code>ATtiny85</code> 和 <code>20PU</code>。</p>
+<p><strong>照片参考：</strong></p>
+<ul>
+<li>立创商城产品页（有实物照片）：https://item.szlcsc.com/1052792.html</li>
+<li>DigiKey 产品页：https://www.digikey.com/en/products/detail/microchip-technology/ATTINY85-20PU/735469</li>
+</ul>
+<pre><code>     缺口朝左（引脚 1 标记）
+     ┌─────────────┐
+   1 │●            │ 8
+   2 │             │ 7
+   3 │  ATtiny85   │ 6
+   4 │             │ 5
+     └─────────────┘
+</code></pre>
+<hr />
+<h3>2. 433MHz 发射模块 — FS1000A</h3>
+<p>| 项目 | 内容 |
+|------|------|
+| 数量 | 1 个 |
+| 单价 | ~¥2 |
+| 淘宝关键词 | <code>FS1000A 433M 发射</code> |
+| 立创商城 | <a href="https://www.lcsc.com/product-detail/Other-Modules_TAIYO-YUDEN-FS1000A_C109196.html">C109196</a> |</p>
+<p><strong>外观描述：</strong> 蓝色或绿色小方板，约 19×19mm，板上有晶振、铜线圈走线。3 个排针引脚（间距 2.54mm），丝印标注 <code>DATA</code>、<code>VCC</code>、<code>GND</code>，另有 1 个天线焊盘标注 <code>ANT</code>。</p>
+<p><strong>照片参考：</strong></p>
+<ul>
+<li>立创商城产品页：https://www.lcsc.com/product-detail/Other-Modules_TAIYO-YUDEN-FS1000A_C109196.html</li>
+<li>Components101 引脚说明（含实物图）：https://components101.com/modules/433-mhz-rf-transmitter-module</li>
+<li>Kewl.org Wiki（清晰实物照片）：https://wiki.kewl.org/interfaces:fs1000a</li>
+<li>淘宝图片搜索关键词：<code>FS1000A</code> 可直接看到实物</li>
+</ul>
+<pre><code>     ┌──────────────────┐
+     │   ████ 晶振       │
+     │           线圈    │
+     │  ○ DATA           │
+     │  ○ VCC      [ANT]│ ← 天线焊盘
+     │  ○ GND            │
+     └──────────────────┘
+</code></pre>
+<hr />
+<h3>3. 纽扣电池座 — CR2032 带开关</h3>
+<p>| 项目 | 内容 |
+|------|------|
+| 数量 | 1 个 |
+| 单价 | ~¥1 |
+| 淘宝关键词 | <code>CR2032 电池座 开关</code> |</p>
+<p><strong>外观描述：</strong> 圆形塑料底座，直径约 22mm，带一个拨动开关（ON/OFF）。顶面有金属弹片接触电池正极，底面有两个焊盘或引出线（正极红色、负极黑色）。</p>
+<p><strong>照片参考：</strong></p>
+<ul>
+<li>淘宝搜索 <code>CR2032 电池座 开关</code> 即可看到大量实物照片</li>
+<li>典型产品图链接（替换 XXX 为实际搜索）：淘宝搜索页</li>
+</ul>
+<pre><code>     ┌──────────────┐
+     │   ┌───────┐  │
+     │   │ ON/OFF│  │ ← 电源开关
+     │   └───────┘  │
+     │  ┌─────────┐ │
+     │  │CR2032   │ │ ← 电池槽
+     │  │  3V     │ │
+     │  └─────────┘ │
+     │  +红  -黑    │ ← 引出线
+     └──────────────┘
+</code></pre>
+<hr />
+<h3>4. 纽扣电池 — CR2032 3V</h3>
+<p>| 项目 | 内容 |
+|------|------|
+| 数量 | 1 个 |
+| 单价 | ~¥2 |
+| 淘宝关键词 | <code>CR2032 纽扣电池</code> |</p>
+<p><strong>外观描述：</strong> 银色圆形金属电池，直径 20mm，厚 3.2mm。正极面（较大）标注 <code>CR2032 3V</code> 和品牌（如 Panasonic、Maxell、南孚）。常见于电脑主板、车钥匙、计算器。</p>
+<p><strong>照片参考：</strong> 便利店、淘宝、京东均可买到，搜索 <code>CR2032</code> 即可。</p>
+<pre><code>     正面 +         侧面
+    ┌────────┐    ┌──────┐
+    │CR2032  │    │ ████ │
+    │  3V    │    └──────┘
+    └────────┘     3.2mm
+     20mm
+</code></pre>
+<hr />
+<h3>5. 轻触开关 — 6×6×5mm</h3>
+<p>| 项目 | 内容 |
+|------|------|
+| 数量 | 2 个 |
+| 单价 | ~¥0.2 |
+| 淘宝关键词 | <code>6x6 轻触开关</code> |</p>
+<p><strong>外观描述：</strong> 方形塑料体 6×6mm，高度 5mm（不含按钮），顶部圆形按钮突出约 1-2mm。4 个引脚（两两内部连通）。按下有 &quot;咔嗒&quot; 手感。</p>
+<p><strong>照片参考：</strong> 立创商城搜索 <code>轻触开关 6x6</code>：https://www.lcsc.com/search?q=6x6+tactile+switch</p>
+<pre><code>    俯视图           侧视图
+    ┌──────┐       ┌──────┐
+    │  ╭──╮ │       │  ●   │ ← 按钮
+    │  ╰──╯ │       ├──────┤
+    ├┈┈┈┈┈┈┤       │      │
+    │●    ●│       └──────┘
+    │●    ●│
+    └──────┘
+     □  □     ← 4个引脚
+</code></pre>
+<hr />
+<h3>6. 电阻 — 10kΩ 1/4W</h3>
+<p>| 项目 | 内容 |
+|------|------|
+| 数量 | 2 个 |
+| 单价 | ~¥0.1 |
+| 淘宝关键词 | <code>10k 电阻 1/4W</code> |</p>
+<p><strong>外观描述：</strong> 圆柱形，长约 6mm，直径约 2mm，两端金属引脚。色环：棕(1) 黑(0) 橙(×1k) 金(±5%) → 即在棕色环上依次看到棕、黑、橙、金。</p>
+<p><strong>照片参考：</strong> 非常常见，任意电子元器件店铺均可购买。</p>
+<pre><code>   色环: 棕 黑 橙 金
+    ┌──────────────┐
+  ──┤██████████████├──
+    └──────────────┘
+      10kΩ ±5%
+</code></pre>
+<hr />
+<h3>7. 电解电容 — 100µF 16V</h3>
+<p>| 项目 | 内容 |
+|------|------|
+| 数量 | 1 个 |
+| 单价 | ~¥0.3 |
+| 淘宝关键词 | <code>100uF 电解电容 16V</code> |</p>
+<p><strong>外观描述：</strong> 圆柱形铝壳，约直径 5mm、高 11mm。侧面印刷 <code>100µF 16V</code> 和负极标记带（灰色条纹）。长脚为正极，短脚为负极。</p>
+<p><strong>照片参考：</strong> 非常常见，淘宝/立创搜索 <code>100uF 16V 电解电容</code> 即可。</p>
+<pre><code>      ┌────┐
+      │    │ ← 灰色条纹标负极
+      │100 │   长脚 = 正极 (+)
+      │ µF │   短脚 = 负极 (-)
+      │16V │
+      │    │
+    ──┴────┴── 两脚
+    +        -
+</code></pre>
+<hr />
+<h3>8. IC 座 — DIP-8</h3>
+<p>| 项目 | 内容 |
+|------|------|
+| 数量 | 1 个 |
+| 单价 | ~¥0.3 |
+| 淘宝关键词 | <code>DIP8 IC座</code> |</p>
+<p><strong>外观描述：</strong> 黑色塑料长条形，8 个插孔（两排各 4 孔），间距 2.54mm。一端有缺口标记第 1 脚方向。方便插拔 ATtiny85 芯片，避免焊接损坏。</p>
+<p><strong>照片参考：</strong> 立创商城搜索 <code>DIP-8 IC座</code>：https://www.lcsc.com/search?q=DIP-8+IC+socket</p>
+<pre><code>     缺口
+     ┌─────────────┐
+   1 │○  ○  ○  ○  │ 8
+     │○  ○  ○  ○  │
+     └─────────────┘
+      孔间距 2.54mm
+</code></pre>
+<hr />
+<h3>9. 天线 — 17.3cm 单芯导线</h3>
+<p>| 项目 | 内容 |
+|------|------|
+| 数量 | 1 根 |
+| 单价 | ~忽略 |
+| 来源 | 剥一段网线或杜邦线即可 |</p>
+<p><strong>说明：</strong> 433MHz 的 1/4 波长 = 17.3cm。用一段单芯铜导线，一端剥去绝缘皮约 3mm，焊在 FS1000A 的 ANT 焊盘上，尽量拉直。</p>
+<hr />
+<h3>10. 外壳 — 3D 打印 / ABS 塑料盒</h3>
+<p>| 项目 | 内容 |
+|------|------|
+| 数量 | 1 个 |
+| 单价 | ~¥5 |
+| 淘宝关键词 | <code>DIY遥控器外壳 两键</code> |</p>
+<p><strong>建议：</strong> 搜索 <code>FS1000A 外壳 3D 打印</code> 可找到现成 STL 文件，或使用 MakerWorld 上的模型：https://makerworld.com.cn/zh/models/542175-fs1000a-433mhz-fa-she-qi-wai-ke</p>
+<hr />
+<h2>二、接收端（USB 接收器）</h2>
+<h3>1. 主控开发板 — Arduino Pro Micro（ATmega32U4）</h3>
+<p>| 项目 | 内容 |
+|------|------|
+| 数量 | 1 个 |
+| 单价 | ~¥15 |
+| 淘宝关键词 | <code>Pro Micro ATmega32U4 5V 16M</code> |
+| 立创商城 | 搜索 <code>Arduino Pro Micro</code> |</p>
+<p><strong>外观描述：</strong> 深蓝色（或黑色）小板，约 33×18mm。正面有一颗方形 ATmega32U4 芯片、Micro USB 接口、复位按钮。两侧各一排排针（12 脚 × 2）。板上有白色丝印标注引脚号。</p>
+<p><strong>照片参考：</strong></p>
+<ul>
+<li>Wikimedia Commons（自由版权照片）：https://commons.wikimedia.org/wiki/Category:ATmega32U4</li>
+<li>SparkFun 官方资料（含 PCB 设计图、实物照片）：https://github.com/sparkfun/Pro_Micro</li>
+<li>淘宝搜索 <code>Pro Micro 5V 16M</code> 有大量实物照片</li>
+</ul>
+<pre><code> ┌─────────────────────────────┐
+ │  ┌──────┐                   │
+ │  │32U4 │  ← ATmega32U4     │
+ │  │ 芯片 │                    │
+ │  └──────┘                   │
+ │  [RST]  ← 复位按钮          │
+ │  ╔══════════╗ ← Micro USB   │
+ │  ║ USB Port ║                │
+ │  ╚══════════╝               │
+ │  ● ● ● ● ● ● ● ● ● ● ● ●  │ ← 12脚排针
+ │  ● ● ● ● ● ● ● ● ● ● ● ●  │
+ └─────────────────────────────┘
+   约 33mm × 18mm
+</code></pre>
+<p><strong>注意：</strong> 务必购买 <strong>5V/16MHz</strong> 版本（非 3.3V/8MHz 版），USB HID 键盘功能需要 5V 版本。推荐买已焊好排针的版本。</p>
+<hr />
+<h3>2. 433MHz 接收模块 — XY-MK-5V</h3>
+<p>| 项目 | 内容 |
+|------|------|
+| 数量 | 1 个 |
+| 单价 | ~¥3 |
+| 淘宝关键词 | <code>XY-MK-5V 433M 接收</code> |</p>
+<p><strong>外观描述：</strong> 绿色小板，约 30×14mm。板上最显眼的是一个可调电感（金属方壳，顶部铜螺丝用于微调频率）。4-5 个焊盘孔，丝印标注 <code>ANT</code>、<code>VCC</code>、<code>DATA</code>（两个）、<code>GND</code>。超外差接收，灵敏度远高于普通超再生模块。</p>
+<p><strong>照片参考：</strong></p>
+<ul>
+<li>StackExchange 实物图：https://i.sstatic.net/WLoDn.jpg</li>
+<li>ComponentsInfo 引脚说明（含实物图）：https://www.componentsinfo.com/fs1000a-433mhz-rf-transmitter-xy-mk-5v-receiver-module-explanation-pinout/</li>
+<li>Tayda 产品页：https://www.taydaelectronics.com/pcbs-breakout-boards-diy-kits/breakout-boards/fs1000a-xy-mk-5v-433mhz-txrx-module-html.html</li>
+</ul>
+<pre><code> ┌────────────────────────┐
+ │  ┌──────┐              │
+ │  │金属壳│ ← 可调电感     │
+ │  │ 螺丝 │   (调频率)     │
+ │  └──────┘              │
+ │  ○ ANT   ← 天线焊盘     │
+ │  ○ VCC                 │
+ │  ○ DATA                │
+ │  ○ DATA  ← 两个DATA任选  │
+ │  ○ GND                 │
+ └────────────────────────┘
+    约 30mm × 14mm
+</code></pre>
+<hr />
+<h3>3. LED — 3mm 发光二极管</h3>
+<p>| 项目 | 内容 |
+|------|------|
+| 数量 | 1 个 |
+| 单价 | ~¥0.2 |
+| 淘宝关键词 | <code>3mm LED 红色</code> 或 <code>3mm LED 蓝色</code> |</p>
+<p><strong>外观描述：</strong> 透明或雾状塑料球头，直径 3mm。长脚为阳极（+），短脚为阴极（-）。从侧面看，阴极一侧的塑料边缘通常是平的。</p>
+<p><strong>照片参考：</strong> 任意电子元件店均有售。</p>
+<pre><code>    ___
+   / ● \   ← 3mm 球头
+   └─┬─┘
+   长 │ 短  ← 长脚=正极(+)，短脚=负极(-)
+   ──┘ ──
+</code></pre>
+<hr />
+<h3>4. 电阻 — 220Ω 1/4W</h3>
+<p>| 项目 | 内容 |
+|------|------|
+| 数量 | 1 个 |
+| 单价 | ~¥0.1 |
+| 淘宝关键词 | <code>220欧 电阻 1/4W</code> |</p>
+<p><strong>外观描述：</strong> 与 10kΩ 电阻外形相同，色环为：红(2) 红(2) 棕(×10) 金(±5%)。</p>
+<pre><code>   色环: 红 红 棕 金
+    ┌──────────────┐
+  ──┤██████████████├──
+    └──────────────┘
+      220Ω ±5%
+</code></pre>
+<hr />
+<h3>5. 天线 — 17.3cm 单芯导线</h3>
+<p>同发射端。焊在 XY-MK-5V 的 <code>ANT</code> 焊盘上。</p>
+<hr />
+<h3>6. Micro USB 数据线</h3>
+<p>| 项目 | 内容 |
+|------|------|
+| 数量 | 1 根 |
+| 单价 | ~¥5 |
+| 淘宝关键词 | <code>Micro USB 数据线</code> |</p>
+<p><strong>外观描述：</strong> 一端为标准 USB-A 公头（插电脑），另一端为 Micro USB 公头（插 Pro Micro）。注意买<strong>数据线</strong>而非<strong>充电线</strong>（充电线可能只接了两根电源线，没有数据线）。</p>
+<hr />
+<h3>7. 外壳</h3>
+<p>| 项目 | 内容 |
+|------|------|
+| 数量 | 1 个 |
+| 单价 | ~¥3 |
+| 方案 | 3D 打印（推荐）/ 热缩管包裹 / 小塑料盒 |</p>
+<p><strong>建议：</strong> 最简单的方案是用透明热缩管将 Pro Micro + XY-MK-5V 包裹在一起，开孔露出 USB 口和 LED。也可以 3D 打印一个迷你 U 盘式外壳。</p>
+<hr />
+<h2>三、工具（另购，不计入物料成本）</h2>
+<blockquote>
+<p>以下工具为一次性投入，后续所有电子 DIY 项目都可以复用。</p>
+</blockquote>
+<hr />
+<h3>工具 1：电烙铁 + 焊锡丝</h3>
+<p>| 项目 | 内容 |
+|------|------|
+| 数量 | 1 套 |
+| 单价 | ~¥30（936 焊台 + 焊锡丝） |
+| 淘宝关键词 | <code>936 焊台 恒温</code> 或 <code>黄花电烙铁 调温</code> |
+| 立创商城 | <a href="https://www.lcsc.com/product-detail/C48970188.html">YARUN YR936B 焊台</a> ≈¥90 / <a href="https://item.szlcsc.com/mro/51295107.html">YR936D 数显</a> ≈¥152 |</p>
+<p><strong>外观描述：</strong></p>
+<ul>
+<li><strong>936 焊台</strong>（推荐）：由焊台主机 + 手柄两部分组成。主机为长方体金属/塑料盒子（约 120×90×80mm），正面有温度旋钮和电源开关，顶部有烙铁架。手柄为黑色耐热塑料笔形，前端可更换烙铁头（900M 系列），尾部有硅胶线连接主机。</li>
+<li><strong>焊锡丝</strong>：银色线卷（常见 0.6mm 或 0.8mm 直径），分有铅（Sn63/Pb37，熔点 183°C，有光泽）和无铅（Sn99.3/Cu0.7，熔点 227°C，较哑光），推荐新手买<strong>有铅焊锡丝</strong>（熔点低、好焊接）。线径选 <strong>0.6mm 或 0.8mm</strong>，一把（约 50g~100g）就够用很久。焊锡丝中间自带助焊剂（松香芯）。</li>
+</ul>
+<p><strong>照片参考：</strong></p>
+<ul>
+<li>Wikimedia Commons（自由版权）：https://commons.m.wikimedia.org/wiki/Category:Hakko_936（Hakko 原厂 936 焊台高清照片）</li>
+<li>立创商城 YARUN YR936B：https://www.lcsc.com/product-detail/C48970188.html</li>
+<li>淘宝搜索 <code>936焊台</code> 或 <code>黄花电烙铁</code> 有大量实物图</li>
+</ul>
+<pre><code>  936 焊台                             焊锡丝
+ ┌─────────────────────┐          ┌──────────┐
+ │    ┌──────────┐     │          │  ╭─────╮ │
+ │    │ 温度旋钮  │     │          │  │锡线卷│ │ ← 银色金属
+ │    └──────────┘     │          │  ╰─────╯ │    线径 0.6mm
+ │  ┌────┐  [烙铁架]   │          │   轴心    │
+ │  │开关│             │          └──────────┘
+ │  └────┘   手柄 ──── │               约 50g
+ │   ═══════════════   │          ═══ 焊锡丝截面 ═══
+ │   │ 黑色手柄   │     │          外层: 锡合金(银色)
+ │   │ 900M烙铁头 │     │          内芯: 松香助焊剂
+ └─────────────────────┘
+   主机约 120×90×80mm
+</code></pre>
+<p><strong>选购建议：</strong></p>
+<ul>
+<li>预算 ¥30 以内：买 <strong>黄花 907 调温烙铁</strong>（一体式，60W，恒温），加一卷焊锡丝。适合偶尔使用。</li>
+<li>预算 ¥70-150：买 <strong>936 焊台</strong>（分体式，恒温更准，手柄更轻），长期使用推荐。</li>
+<li>烙铁头形状选<strong>刀头（K 型）或圆尖头（B 型）</strong>，通用性最强。额外备一个刀头约 ¥3-5。</li>
+<li>必备辅料：<strong>松香/助焊剂</strong>（约 ¥3 一盒）、<strong>吸锡带/吸锡器</strong>（约 ¥5）、<strong>烙铁架</strong>（936 焊台自带，黄花需另购）。</li>
+</ul>
+<hr />
+<h3>工具 2：面包板 + 杜邦线</h3>
+<p>| 项目 | 内容 |
+|------|------|
+| 数量 | 1 套 |
+| 单价 | ~¥15（面包板 ×1 + 杜邦线 65 条） |
+| 淘宝关键词 | <code>MB-102 面包板 830孔</code> 或 <code>面包板套装</code> |</p>
+<p><strong>外观描述：</strong></p>
+<ul>
+<li><strong>面包板（MB-102）</strong>：白色（或透明）塑料板，约 165×55×9mm。正面布满间距 2.54mm 的小插孔（共 830 孔）。顶部和底部各两条红色(+) 蓝色(-) 色条标记电源轨。中央区域是主插接区，每列 5 孔内部连通。背面覆盖双面胶（可粘在桌面上）。</li>
+<li><strong>杜邦线</strong>：彩色排线或散线，两端带 1P 黑色塑料母座（母-母 / 公-母 / 公-公）。常见长度 20cm，常见颜色红/黑/黄/蓝/绿/白。用排针插入面包板使用。</li>
+</ul>
+<p><strong>照片参考：</strong></p>
+<ul>
+<li>Keyestudio Wiki（含详细图）：https://wiki.keyestudio.com/index.php?diff=prev&amp;oldid=9108&amp;title=KS0312</li>
+<li>淘宝搜索 <code>MB-102 面包板 套装</code> 有大量实物图</li>
+<li>AliExpress 产品图库（多角度实拍）：搜索 <code>MB-102 breadboard 830</code></li>
+</ul>
+<pre><code>  面包板 MB-102（俯视图）           杜邦线
+ ┌────────────────────────────┐   ┌──────┐
+ │ + ── + ── + ── + ── + ──  │ ← 上电源轨（红）  │黑色│
+ │ - ── - ── - ── - ── - ──  │ ← 上电源轨（蓝）  │塑料│
+ │                            │   │插座│ ← 母头（方孔）
+ │ │││││ │││││ │││││ │││││   │   ├────┤
+ │ │││││ │││││ │││││ │││││   │ ← 5×63 孔主区域 │彩色│
+ │ │││││ │││││ │││││ │││││   │   │线缆│ ← 约20cm
+ │                            │   ├────┤
+ │ + ── + ── + ── + ── + ──  │ ← 下电源轨（红）  │黑色│
+ │ - ── - ── - ── - ── - ──  │ ← 下电源轨（蓝）  │塑料│
+ └────────────────────────────┘   │插座│ ← 母头
+   165mm × 55mm × 9mm             └──────┘
+</code></pre>
+<p><strong>选购建议：</strong></p>
+<ul>
+<li>买 <strong>MB-102 830 孔</strong> 面包板，尺寸适中，本项目完全够用。不要买 400 孔的（太小，发射端 + 接收端摆不下）。</li>
+<li>杜邦线建议买 <strong>&quot;公-公&quot;、&quot;公-母&quot;、&quot;母-母&quot; 三种各 10-20 条</strong>的套装（约 ¥8），或直接买 65 条套装（约 ¥10）。</li>
+<li>面包板正常价格 ¥5-8 一块，太便宜的可能接触不良（孔内弹片质量差），插几次就松了。</li>
+<li>推荐品牌/店铺关键词：<code>Elegoo 面包板</code>、<code>Keyestudio 面包板</code></li>
+</ul>
+<hr />
+<h3>工具 3：Arduino UNO R3（当 ISP 烧录器）</h3>
+<p>| 项目 | 内容 |
+|------|------|
+| 数量 | 1 个 |
+| 单价 | ~¥20（兼容版）/ ~¥100（正版） |
+| 淘宝关键词 | <code>Arduino UNO R3 兼容版</code> 或 <code>Arduino UNO R3 开发板</code> |</p>
+<p><strong>用途说明：</strong> ATtiny85 芯片没有 USB 接口，不能像 Pro Micro 那样直接插电脑烧录。需要一台 Arduino UNO 充当&quot;ISP 烧录器&quot;（In-System Programmer），通过 SPI 协议把固件写入 ATtiny85。烧录完成后 UNO 可回收用于其他项目。</p>
+<p><strong>外观描述：</strong> 深蓝色 PCB 板，约 69×53mm。板上有一颗 ATmega328P 主控芯片（最大的方形 IC）、USB-B 方口（打印机那种）、DC 电源圆口、复位按钮、两排黑色排母（引出 I/O 引脚），板面白色丝印标注引脚号和功能。</p>
+<p><strong>照片参考：</strong></p>
+<ul>
+<li>Wikimedia Commons（CC BY 2.0，SparkFun 官方照片）：https://commons.wikimedia.org/wiki/File:Arduino_Uno_-_R3.jpg</li>
+<li>Wikimedia Commons（CC BY-SA，兼容版）：https://commons.wikimedia.org/wiki/File:SainSmart_UNO_R3.JPG</li>
+<li>淘宝/拼多多搜索 <code>Arduino UNO R3</code> 有海量实物照片</li>
+</ul>
+<pre><code>   Arduino UNO R3（俯视图）
+ ┌──────────────────────────────────┐
+ │  ┌─────────┐     ┌────────────┐  │
+ │  │ USB-B口 │     │  DC 电源口  │  │
+ │  │  (方口) │     │  (圆口5.5)  │  │
+ │  └─────────┘     └────────────┘  │
+ │  ┌──────────────────────────┐    │
+ │  │     ATmega328P 芯片       │    │ ← 主控
+ │  │     (最大那颗方形IC)       │    │
+ │  └──────────────────────────┘    │
+ │  [RST] ← 复位按钮                 │
+ │  ┌────────────────────────────┐  │
+ │  │  D13 D12 D11 D10 D9 D8 ... │  │ ← 数字引脚
+ │  │  ●   ●   ●   ●   ●   ●    │  │
+ │  ├────────────────────────────┤  │
+ │  │  A0  A1  A2  A3  A4  A5   │  │ ← 模拟引脚
+ │  │  ●   ●   ●   ●   ●   ●    │  │
+ │  ├────────────────────────────┤  │
+ │  │  5V GND VIN 3.3V RESET...  │  │ ← 电源引脚
+ │  └────────────────────────────┘  │
+ └──────────────────────────────────┘
+   69mm × 53mm
+</code></pre>
+<p><strong>选购建议：</strong></p>
+<ul>
+<li>推荐买 <strong>¥15-25 的兼容版</strong>（不是正版 Arduino），功能完全一样。芯片用 ATmega328P（非 CH340 的 USB 串口芯片），质量可靠。</li>
+<li>买的时候确认附带 <strong>USB 数据线</strong>（USB-A 转 USB-B 方口线），否则需要另外购买（约 ¥5）。</li>
+<li>如果已有 Arduino UNO，则无需再买。任何一块能正常工作的 UNO 都可以当 ISP 烧录器。</li>
+</ul>
+<hr />
+<h3>工具 4：数字万用表</h3>
+<p>| 项目 | 内容 |
+|------|------|
+| 数量 | 1 台 |
+| 单价 | ~¥30（DT830B 基本款）/ ~¥60（DT9205A 进阶款） |
+| 淘宝关键词 | <code>数字万用表 DT9205A</code> 或 <code>DT830B 万用表</code> |</p>
+<p><strong>用途说明：</strong></p>
+<ul>
+<li>测<strong>通断</strong>（蜂鸣档）：检查焊接是否短路或断路，这是最常用的功能</li>
+<li>测<strong>直流电压</strong>：检查 CR2032 电池电量、Pro Micro 5V 输出是否正常</li>
+<li>测<strong>电阻</strong>：确认电阻值是否正确（10kΩ、220Ω）</li>
+<li>排查接线：确认每根线是否导通了正确的引脚</li>
+</ul>
+<p><strong>外观描述：</strong></p>
+<ul>
+<li><strong>DT830B</strong>（入门款）：明黄色塑料外壳，约 125×70×25mm，手掌大小。上方 3½ 位 LCD 屏幕，中间 20 档旋转拨盘选择功能档位，下方三插孔（红表笔 COM/VΩmA，黑表笔 COM）。非常小巧轻便，约 108g。</li>
+<li><strong>DT9205A</strong>（进阶款）：比 DT830B 大一圈，约 190×90×35mm。屏幕更大、带背光，旋转拨盘档位更多（可测电容、频率、三极管放大倍数），多了 10A 大电流插孔和电容测试座。防烧保护更好。</li>
+</ul>
+<p><strong>照片参考：</strong></p>
+<ul>
+<li>DT830B Siqma 商城产品图：https://store.siqma.com/Tools/Tools/Multimeter/dt830b-digital-multimeter.html</li>
+<li>DT9205A 1688 图片大全（多角度实拍）：https://detail.1688.com 搜索 <code>DT9205A 万用表</code></li>
+<li>PConline 产品图库：https://product.pconline.com.cn/pdlib/983549_picture.html</li>
+<li>淘宝搜索 <code>DT9205A 数字万用表</code> 有大量实物照片</li>
+</ul>
+<pre><code>  DT830B（入门款）             DT9205A（进阶款）
+ ┌─────────────────┐       ┌─────────────────────┐
+ │ ┌─────────────┐ │       │ ┌─────────────────┐ │
+ │ │  3½ LCD 屏  │ │       │ │  大屏 LCD + 背光  │ │
+ │ └─────────────┘ │       │ └─────────────────┘ │
+ │    ╭──────╮     │       │     ╭─────────╮     │
+ │    │旋转盘 │     │       │     │  旋转盘   │     │
+ │    │ 20档  │     │       │     │  30+档   │     │
+ │    ╰──────╯     │       │     ╰─────────╯     │
+ │                 │       │                      │
+ │  COM  VΩmA      │       │  COM  VΩmA  10A     │ ← 表笔插孔
+ │   ●    ●        │       │   ●    ●     ●      │
+ └─────────────────┘       └──────────────────────┘
+   125×70×25mm                190×90×35mm
+   约 ¥20-30                   约 ¥50-70
+</code></pre>
+<p><strong>选购建议：</strong></p>
+<ul>
+<li><strong>DT830B（¥20-30）</strong>：够用。能测通断、电压、电阻，本项目只需要这三个功能。缺点是精度一般、没有自动关机。</li>
+<li><strong>DT9205A（¥50-70）</strong>：推荐。多了电容测量、自动关机、背光、更准的精度。后续做其他电子项目更顺手。</li>
+<li>买的时候确认附带<strong>表笔一对</strong>（红+黑）和 <strong>9V 电池</strong>（给万用表供电）。</li>
+<li>绝对不要买 ¥10 以下的指针式万用表（模拟表），读数不直观，新手难用。数字万用表优先。</li>
+</ul>
+<hr />
+<h2>四、全套总价汇总</h2>
+<p>| 部分 | 价格 |
+|------|------|
+| 发射端物料 | ≈¥16 |
+| 接收端物料 | ≈¥26 |
+| <strong>物料合计</strong> | <strong>≈¥42</strong> |
+| 工具（一次性投入，入门配置） | ≈¥85 |
+| <strong>含工具总计（入门）</strong> | <strong>≈¥127</strong> |</p>
+<blockquote>
+<p><strong>价格说明：</strong></p>
+<ul>
+<li>以上为 2025 年淘宝零售参考价，批量采购或二手更便宜</li>
+<li>工具按入门配置估算：936 焊台 ¥30 + 焊锡丝 ¥10 + 面包板套装 ¥15 + UNO 兼容版 ¥20 + DT830B 万用表 ¥25 = <strong>¥100</strong>（实际可压缩至 ¥85）</li>
+<li>如已有 Arduion UNO、万用表、烙铁等工具，物料费只需 ¥42</li>
+<li><strong>立创商城</strong>（lcsc.com）元器件照片清晰、规格参数准确、正品保证；<strong>淘宝/拼多多</strong>价格更低但需注意辨别真伪</li>
+<li>烙铁和焊锡建议不要买最便宜的（¥5 不可调温烙铁难用），936 焊台或黄花调温烙铁是性价比之选</li>
+</ul>
+</blockquote>
+
+</body>
+</html>

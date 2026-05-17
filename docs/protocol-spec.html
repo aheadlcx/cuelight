@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>protocol-spec</title>
+<style>
+
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; line-height: 1.6; color: #333; background: #fff; }
+h1 { border-bottom: 2px solid #eee; padding-bottom: 8px; }
+h2 { border-bottom: 1px solid #eee; padding-bottom: 6px; margin-top: 32px; }
+h3 { margin-top: 24px; }
+code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; font-size: 0.9em; }
+pre { background: #f4f4f4; padding: 16px; border-radius: 6px; overflow-x: auto; border: 1px solid #e0e0e0; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; }
+th, td { border: 1px solid #ddd; padding: 8px 12px; text-align: left; }
+th { background: #f8f8f8; }
+a { color: #0366d6; }
+blockquote { border-left: 4px solid #ddd; margin: 0; padding: 0 16px; color: #666; }
+hr { border: none; border-top: 1px solid #eee; margin: 32px 0; }
+@media (prefers-color-scheme: dark) {
+  body { color: #e0e0e0; background: #1a1a1a; }
+  code { background: #2a2a2a; }
+  pre { background: #2a2a2a; border-color: #333; }
+  th { background: #222; }
+  th, td { border-color: #333; }
+  a { color: #58a6ff; }
+  h1, h2 { border-color: #333; }
+  blockquote { border-color: #444; color: #999; }
+  hr { border-color: #333; }
+}
+
+</style>
+</head>
+<body>
+<h1>通信协议规范</h1>
+<h2>概述</h2>
+<p>发射端和接收端之间通过 433MHz ASK（幅度键控）无线通信，使用 RadioHead RH_ASK 库作为物理层。</p>
+<ul>
+<li><strong>频率</strong>：433MHz</li>
+<li><strong>调制方式</strong>：ASK/OOK</li>
+<li><strong>传输速率</strong>：2000 bps</li>
+<li><strong>物理层编码</strong>：Manchester（由 RH_ASK 自动处理）</li>
+<li><strong>物理层校验</strong>：16 位 CRC（由 RH_ASK 自动处理）</li>
+<li><strong>应用层校验</strong>：XOR 校验和 + 设备 ID 过滤</li>
+</ul>
+<hr />
+<h2>数据包格式（7 字节）</h2>
+<pre><code>┌───────┬───────┬─────────────┬─────────┬─────────┬──────────┐
+│ Byte 0│ Byte 1│ Byte 2-3    │ Byte 4  │ Byte 5  │ Byte 6   │
+│ Sync1 │ Sync2 │ DeviceId    │ Command │ Payload │ Checksum │
+│ 0xAA  │ 0xAA  │ uint16_t    │ uint8_t │ uint8_t │ uint8_t  │
+└───────┴───────┴─────────────┴─────────┴─────────┴──────────┘
+</code></pre>
+<h3>字段说明</h3>
+<p>| 字段 | 长度 | 说明 |
+|------|------|------|
+| Sync1 | 1 字节 | 同步头第一个字节，固定 <code>0xAA</code>（10101010），帮助接收端 AGC 稳定 |
+| Sync2 | 1 字节 | 同步头第二个字节，固定 <code>0xAA</code> |
+| DeviceId | 2 字节 | 设备标识符（大端序），范围 <code>0x0001</code>–<code>0xFFF0</code>，用于防止多遥控器串扰 |
+| Command | 1 字节 | 命令码，见下方命令表 |
+| Payload | 1 字节 | 负载数据，当前保留为 <code>0x00</code> |
+| Checksum | 1 字节 | 校验和 |</p>
+<h3>校验和算法</h3>
+<pre><code>Checksum = (DeviceId_LO) XOR (DeviceId_HI) XOR Command XOR Payload
+</code></pre>
+<hr />
+<h2>命令码</h2>
+<p>| 值 | 宏定义 | 含义 | 接收端动作 |
+|----|--------|------|-----------|
+| <code>0x00</code> | CMD_NONE | 空命令（保留） | 忽略 |
+| <code>0x01</code> | CMD_NEXT | 下一页 | 发送 <code>KEY_PAGE_DOWN</code> |
+| <code>0x02</code> | CMD_PREV | 上一页 | 发送 <code>KEY_PAGE_UP</code> |
+| <code>0x03</code> | CMD_BATTERY_REPORT | 电量报告（预留） | 未实现 |
+| <code>0xFF</code> | CMD_PAIRING | 配对请求 | 学习发射端设备 ID |</p>
+<hr />
+<h2>发送策略</h2>
+<ol>
+<li><strong>重发机制</strong>：每个按键事件发送 <strong>4 次</strong>相同的数据包，间隔 60ms</li>
+<li><strong>消抖</strong>：按键按下后等待 20ms 再读取，确认有效后才发送</li>
+<li><strong>冷却期</strong>：按键松开后 200ms 内不响应新的按键，防止抖动误触发</li>
+</ol>
+<h2>接收策略</h2>
+<ol>
+<li><strong>同步头校验</strong>：丢弃 sync1≠0xAA 或 sync2≠0xAA 的数据包</li>
+<li><strong>校验和</strong>：丢弃校验和不匹配的数据包</li>
+<li><strong>设备 ID</strong>：非配对模式下，丢弃设备 ID 不匹配的数据包</li>
+<li><strong>去重</strong>：200ms 内收到相同设备 ID + 相同命令码的数据包，视为重复并丢弃</li>
+</ol>
+<hr />
+<h2>配对流程</h2>
+<ol>
+<li>接收端首次上电时，EEPROM 中没有配对信息，自动进入配对模式</li>
+<li>发射端按住两个按键 5 秒以上，发送 <code>CMD_PAIRING</code> 命令</li>
+<li>接收端收到 <code>CMD_PAIRING</code> 后，将发射端的设备 ID 写入 EEPROM，退出配对模式</li>
+<li>配对成功后，接收端 LED 慢闪 5 次</li>
+<li>后续收到的数据包只响应已配对的设备 ID</li>
+</ol>
+<hr />
+<h2>时序图</h2>
+<pre><code>发射端按键按下：
+  │&lt;── 20ms 消抖 ─&gt;│&lt;────── 4 次发送，间隔 60ms ──────&gt;│&lt;── 等松手 ─&gt;│&lt;── 200ms 冷却 ─&gt;│
+  ──────────────────┴─[packet1]──[packet2]──[packet3]──[packet4]────────────────────────────
+
+接收端去重窗口：
+  │&lt;──────── 第一个包 ──&gt;│&lt;── 200ms 内相同 ID+CMD 丢弃 ──&gt;│&lt;── 新数据包可响应 ──&gt;│
+</code></pre>
+
+</body>
+</html>

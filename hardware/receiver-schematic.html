@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>receiver-schematic</title>
+<style>
+
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; line-height: 1.6; color: #333; background: #fff; }
+h1 { border-bottom: 2px solid #eee; padding-bottom: 8px; }
+h2 { border-bottom: 1px solid #eee; padding-bottom: 6px; margin-top: 32px; }
+h3 { margin-top: 24px; }
+code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; font-size: 0.9em; }
+pre { background: #f4f4f4; padding: 16px; border-radius: 6px; overflow-x: auto; border: 1px solid #e0e0e0; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; }
+th, td { border: 1px solid #ddd; padding: 8px 12px; text-align: left; }
+th { background: #f8f8f8; }
+a { color: #0366d6; }
+blockquote { border-left: 4px solid #ddd; margin: 0; padding: 0 16px; color: #666; }
+hr { border: none; border-top: 1px solid #eee; margin: 32px 0; }
+@media (prefers-color-scheme: dark) {
+  body { color: #e0e0e0; background: #1a1a1a; }
+  code { background: #2a2a2a; }
+  pre { background: #2a2a2a; border-color: #333; }
+  th { background: #222; }
+  th, td { border-color: #333; }
+  a { color: #58a6ff; }
+  h1, h2 { border-color: #333; }
+  blockquote { border-color: #444; color: #999; }
+  hr { border-color: #333; }
+}
+
+</style>
+</head>
+<body>
+<h1>接收端（USB 接收器）接线说明</h1>
+<h2>所用元件</h2>
+<p>| 数量 | 元件 | 说明 |
+|------|------|------|
+| 1 | Arduino Pro Micro | ATmega32U4 开发板 |
+| 1 | XY-MK-5V | 433MHz 超外差接收模块 |
+| 1 | LED（3mm 或 5mm） | 接收指示灯 |
+| 1 | 220Ω 电阻 | LED 限流 |
+| 1 | 17.3cm 导线 | 1/4 波长天线 |
+| 1 | Micro USB 线 | 连接电脑 |</p>
+<hr />
+<h2>接线图</h2>
+<pre><code>        XY-MK-5V 接收模块                   Arduino Pro Micro
+        ┌──────────────────┐              ┌─────────────────────┐
+        │  ANT  — 17.3cm 导线              │                     │
+        │  DATA ——————————————— D2 (PD1)   │  USB Micro ── 电脑  │
+        │  VCC  ——————————————— VCC (5V)   │                     │
+        │  GND  ——————————————— GND        │  D7 (PE6) ── LED ──┐│
+        └──────────────────┘              └─────────────────────┘││
+                                                                 ││
+                                          LED:  D7 ──[220Ω]──►│──┼── GND
+                                                              LED
+
+        说明：
+        - Pro Micro 通过 USB 从电脑取电（5V）
+        - XY-MK-5V 支持 5V 供电，直接连 Pro Micro VCC
+        - LED 长脚（阳极）→ 220Ω 电阻 → D7
+        - LED 短脚（阴极）→ GND
+</code></pre>
+<hr />
+<h2>引脚对照表</h2>
+<p>| Pro Micro 引脚 | ATmega32U4 | 功能 | 连接目标 |
+|---------------|------------|------|----------|
+| D2 | PD1 | RX_DATA | XY-MK-5V DATA |
+| D7 | PE6 | LED 指示 | LED 阳极（经 220Ω） |
+| VCC | — | 5V 输出 | XY-MK-5V VCC |
+| GND | — | 地 | XY-MK-5V GND、LED 阴极 |</p>
+<hr />
+<h2>注意事项</h2>
+<ol>
+<li><strong>天线</strong>：将 17.3cm 导线焊在 XY-MK-5V 的 ANT 焊盘上，垂直于模块，尽量远离电路板铜箔面和 USB 线。</li>
+<li><strong>XY-MK-5V 模块</strong>：部分模块标注为 WL101-341，引脚定义相同（DATA/VCC/GND）。如果模块有 ANT 引脚，天线焊在 ANT 上；否则焊在螺旋电感旁的过孔。</li>
+<li><strong>LED</strong>：
+<ul>
+<li>收到有效命令 → 快闪 1 次（50ms）</li>
+<li>配对成功 → 慢闪 5 次（200ms）</li>
+<li>启动正常 → 快闪 2 次</li>
+</ul>
+</li>
+<li><strong>外壳</strong>：可以 3D 打印一个 U 盘大小的外壳，将 Pro Micro 和 XY-MK-5V 塞进去。Pro Micro 裸板尺寸约 33×18mm。</li>
+<li><strong>USB 供电</strong>：Pro Micro 通过 USB 供电 5V，不需要外接电源。</li>
+</ol>
+
+</body>
+</html>

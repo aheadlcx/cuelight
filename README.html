@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>README</title>
+<style>
+
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; line-height: 1.6; color: #333; background: #fff; }
+h1 { border-bottom: 2px solid #eee; padding-bottom: 8px; }
+h2 { border-bottom: 1px solid #eee; padding-bottom: 6px; margin-top: 32px; }
+h3 { margin-top: 24px; }
+code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; font-size: 0.9em; }
+pre { background: #f4f4f4; padding: 16px; border-radius: 6px; overflow-x: auto; border: 1px solid #e0e0e0; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; }
+th, td { border: 1px solid #ddd; padding: 8px 12px; text-align: left; }
+th { background: #f8f8f8; }
+a { color: #0366d6; }
+blockquote { border-left: 4px solid #ddd; margin: 0; padding: 0 16px; color: #666; }
+hr { border: none; border-top: 1px solid #eee; margin: 32px 0; }
+@media (prefers-color-scheme: dark) {
+  body { color: #e0e0e0; background: #1a1a1a; }
+  code { background: #2a2a2a; }
+  pre { background: #2a2a2a; border-color: #333; }
+  th { background: #222; }
+  th, td { border-color: #333; }
+  a { color: #58a6ff; }
+  h1, h2 { border-color: #333; }
+  blockquote { border-color: #444; color: #999; }
+  hr { border-color: #333; }
+}
+
+</style>
+</head>
+<body>
+<h1>433MHz 无线 PPT 翻页器</h1>
+<p>低成本、DIY 的无线 PPT 翻页遥控器。通过 433MHz 无线通信，手持发射端→USB 接收端→模拟键盘，控制电脑演示文稿上下翻页。</p>
+<h2>功能特性</h2>
+<ul>
+<li>两个按键：下一页 / 上一页</li>
+<li>通过 433MHz 无线通信，室内距离 10–30 米（穿墙）</li>
+<li>接收端通过 USB 插入电脑，模拟 HID 键盘，免驱、即插即用</li>
+<li>兼容 PowerPoint / WPS / Google Slides / Keynote / LibreOffice Impress</li>
+<li>发射端 CR2032 纽扣电池供电，深度休眠功耗 0.1µA，可用数年</li>
+<li>支持设备配对，防止多遥控器串扰</li>
+<li>全硬件成本约 ¥42（15 美元）</li>
+</ul>
+<h2>项目结构</h2>
+<pre><code>appCueLight/
+├── firmware/
+│   ├── Protocol.h                       # 共享通信协议
+│   ├── transmitter/transmitter.ino       # ATtiny85 发射端固件
+│   └── receiver/receiver.ino             # Pro Micro 接收端固件
+├── hardware/
+│   ├── transmitter-schematic.md          # 发射端接线图
+│   ├── receiver-schematic.md             # 接收端接线图
+│   └── BOM.md                            # 物料清单
+├── docs/
+│   ├── protocol-spec.md                  # 协议规范
+│   └── getting-started.md                # 制作与烧录指南
+└── README.md
+</code></pre>
+<h2>快速开始</h2>
+<ol>
+<li>按 <a href="hardware/BOM.md">物料清单</a> 采购元件</li>
+<li>按 <a href="hardware/transmitter-schematic.md">接线图</a> 搭建发射端</li>
+<li>按 <a href="hardware/receiver-schematic.md">接线图</a> 搭建接收端</li>
+<li>按 <a href="docs/getting-started.md">制作指南</a> 烧录固件</li>
+<li>接收端插上电脑，按发射端按键，PPT 开始翻页</li>
+</ol>
+<h2>工作原理</h2>
+<pre><code>┌──────────────────┐         ┌──────────────────┐         ┌──────────┐
+│  发射端（遥控器）  │  433MHz │  接收端（USB）    │   USB    │  电脑    │
+│                  │ ──────→ │                  │ ──────→ │          │
+│  ATtiny85        │  ASK    │  Pro Micro       │  HID    │  PPT     │
+│  + FS1000A       │         │  + XY-MK-5V      │  键盘   │  翻页    │
+│  + 按键 + 电池    │         │  + LED           │         │          │
+└──────────────────┘         └──────────────────┘         └──────────┘
+</code></pre>
+<p>按下按键 → 发射端发送 7 字节数据包 → 接收端解码校验 → 模拟键盘按 Page Down/Up → PPT 翻页</p>
+<h2>技术栈</h2>
+<p>| 层 | 技术 |
+|----|------|
+| 物理层 | 433MHz ASK, FS1000A TX, XY-MK-5V RX |
+| 链路层 | RadioHead RH_ASK（Manchester 编码 + 16-bit CRC） |
+| 协议层 | 7 字节自定义协议（同步头 + 设备 ID + 命令 + XOR 校验和） |
+| 应用层 | USB HID Keyboard（Page Up / Page Down） |
+| 发射端 MCU | ATtiny85, 1MHz, AVR deep sleep |
+| 接收端 MCU | ATmega32U4（Arduino Pro Micro）, 16MHz |</p>
+<h2>成本估算</h2>
+<p>| 部分 | 人民币 |
+|------|-------|
+| 发射端 | ≈¥16 |
+| 接收端 | ≈¥26 |
+| <strong>合计</strong> | <strong>≈¥42</strong> |</p>
+<h2>许可</h2>
+<p>MIT License — 欢迎修改和二次创作。</p>
+
+</body>
+</html>

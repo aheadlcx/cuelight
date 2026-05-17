@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>transmitter-schematic</title>
+<style>
+
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; line-height: 1.6; color: #333; background: #fff; }
+h1 { border-bottom: 2px solid #eee; padding-bottom: 8px; }
+h2 { border-bottom: 1px solid #eee; padding-bottom: 6px; margin-top: 32px; }
+h3 { margin-top: 24px; }
+code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; font-size: 0.9em; }
+pre { background: #f4f4f4; padding: 16px; border-radius: 6px; overflow-x: auto; border: 1px solid #e0e0e0; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; }
+th, td { border: 1px solid #ddd; padding: 8px 12px; text-align: left; }
+th { background: #f8f8f8; }
+a { color: #0366d6; }
+blockquote { border-left: 4px solid #ddd; margin: 0; padding: 0 16px; color: #666; }
+hr { border: none; border-top: 1px solid #eee; margin: 32px 0; }
+@media (prefers-color-scheme: dark) {
+  body { color: #e0e0e0; background: #1a1a1a; }
+  code { background: #2a2a2a; }
+  pre { background: #2a2a2a; border-color: #333; }
+  th { background: #222; }
+  th, td { border-color: #333; }
+  a { color: #58a6ff; }
+  h1, h2 { border-color: #333; }
+  blockquote { border-color: #444; color: #999; }
+  hr { border-color: #333; }
+}
+
+</style>
+</head>
+<body>
+<h1>发射端（手持遥控器）接线说明</h1>
+<h2>所用元件</h2>
+<p>| 数量 | 元件 | 说明 |
+|------|------|------|
+| 1 | ATtiny85-20PU | 8 脚 DIP 封装 |
+| 1 | FS1000A | 433MHz 发射模块 |
+| 1 | CR2032 电池座 + 电池 | 3V 纽扣电池 |
+| 2 | 6×6mm 轻触开关 | 下一页 / 上一页 |
+| 2 | 10kΩ 电阻 | 可选，按键干扰防护 |
+| 1 | 100µF 电解电容 | FS1000A 电压瞬降补偿 |
+| 1 | 17.3cm 导线 | 1/4 波长天线 |</p>
+<hr />
+<h2>接线图</h2>
+<pre><code>                    ATtiny85（俯视图，缺口朝左）
+                 ┌────────────────────────┐
+                 │                        │
+     RESET/D5 —  │ 1  PB5          VCC 8  │——┬—— VCC（CR2032 正极）
+                 │                        │  │
+       unused —  │ 2  PB3          PB2 7  │  │
+                 │                        │  │
+    TX_DATA ———  │ 3  PB4          PB1 6  │——┼—— PREV 按键 —— GND
+                 │                        │  │
+          GND —  │ 4  GND          PB0 5  │——┼—— NEXT 按键 —— GND
+                 │                        │  │
+                 └────────────────────────┘  │
+                                             │
+             ┌───────────────────────────────┘
+             │
+    FS1000A 模块
+    ┌────────────────────┐
+    │  DATA  —— ATtiny85 PB4（脚 3）
+    │  VCC   —— VCC（3V）
+    │  GND   —— GND
+    │  ANT   —— 17.3cm 导线
+    └────────────────────┘
+
+    电源部分：
+    CR2032(+) ——┬—— ATtiny85 VCC（脚 8）
+                ├—— FS1000A VCC
+                └—— 100µF 电容(+) —— GND
+    CR2032(-) —— GND
+    100µF 电容(-) —— GND
+</code></pre>
+<hr />
+<h2>引脚对照表</h2>
+<p>| ATtiny85 引脚 | Arduino 编号 | 功能 | 连接目标 |
+|---------------|------------|------|----------|
+| 1 (PB5) | D5 | RESET | 10kΩ 上拉至 VCC |
+| 2 (PB3) | D3 | 未使用 | 悬空或接 GND |
+| 3 (PB4) | D4 | TX_DATA | FS1000A DATA |
+| 4 (GND) | GND | 地 | 电源负极、按键公共端 |
+| 5 (PB0) | D0 | NEXT 按键 | 按键 → GND（内部上拉） |
+| 6 (PB1) | D1 | PREV 按键 | 按键 → GND（内部上拉） |
+| 7 (PB2) | D2 | 未使用 | 悬空 |
+| 8 (VCC) | VCC | 电源正 | CR2032 正极（3V） |</p>
+<hr />
+<h2>注意事项</h2>
+<ol>
+<li><strong>天线长度</strong>：17.3cm ≈ 433MHz 的 1/4 波长。将导线直接焊在 FS1000A 的 ANT 焊盘上，尽量拉直。</li>
+<li><strong>电容靠近模块</strong>：100µF 电解电容尽量靠近 FS1000A 的 VCC/GND 引脚焊接，帮助稳定瞬间大电流。</li>
+<li><strong>按键</strong>：代码使用 <code>INPUT_PULLUP</code> 模式，按键按下时引脚拉低。软件自带消抖。</li>
+<li><strong>电池座</strong>：建议使用带开关的 CR2032 电池座，不使用时可以断电。</li>
+<li><strong>外壳</strong>：可以 3D 打印一个小型两键遥控器外壳，尺寸约 50×30×15mm。</li>
+</ol>
+
+</body>
+</html>
