@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>发射端物料详解 — 433MHz PPT 翻页器</title>
+<style>
+  :root {
+    --bg: #fafaf8;
+    --card: #fff;
+    --text: #2c2c2c;
+    --muted: #6b6b6b;
+    --accent: #2563eb;
+    --border: #e5e5e5;
+    --chip-bg: #f0f4ff;
+    --tag-bg: #eef2ff;
+    --tag-text: #4668c9;
+    --warn-bg: #fffbeb;
+    --warn-text: #92400e;
+    --radius: 10px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 24px 16px 80px;
+  }
+  .container { max-width: 780px; margin: 0 auto; }
+
+  h1 {
+    font-size: 1.75rem;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 8px;
+    letter-spacing: 0.5px;
+  }
+  .subtitle {
+    color: var(--muted);
+    margin-bottom: 32px;
+    font-size: 0.95rem;
+  }
+
+  /* Totals bar */
+  .totals {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 32px;
+  }
+  .total-chip {
+    background: var(--chip-bg);
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  /* Card */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.04);
+  }
+  .card-header {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .card-num {
+    width: 32px; height: 32px;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .card-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+  .card-qty {
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+
+  /* Detail rows */
+  .detail-grid {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 16px;
+    font-size: 0.93rem;
+  }
+  .detail-label { color: var(--muted); white-space: nowrap; }
+  .detail-value { word-break: break-all; }
+
+  .desc-block {
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: #f9fafb;
+    border-radius: 8px;
+    border-left: 3px solid var(--accent);
+  }
+  .desc-block p + p { margin-top: 6px; }
+
+  /* Pin diagram */
+  .pin-box {
+    margin-top: 12px;
+    padding: 14px;
+    background: #f8fafd;
+    border-radius: 8px;
+    font-family: "JetBrains Mono", "Cascadia Code", "Consolas", monospace;
+    font-size: 0.82rem;
+    overflow-x: auto;
+    white-space: pre;
+    line-height: 1.5;
+  }
+
+  /* Warning callout */
+  .callout {
+    margin-top: 12px;
+    padding: 10px 14px;
+    background: var(--warn-bg);
+    border-radius: 8px;
+    color: var(--warn-text);
+    font-size: 0.88rem;
+  }
+
+  /* Summary table */
+  .summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 32px;
+    font-size: 0.9rem;
+  }
+  .summary-table th, .summary-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  .summary-table th {
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .summary-table .num { text-align: right; }
+  .summary-table .total-row {
+    font-weight: 700;
+    border-top: 2px solid var(--text);
+  }
+
+  @media (max-width: 500px) {
+    body { padding: 12px 8px 60px; }
+    .card { padding: 16px; }
+    h1 { font-size: 1.4rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>发射端（手持遥控器）物料详解</h1>
+<p class="subtitle">
+  433MHz 无线 PPT 翻页器 — 每个元件的功能、接线方式与选购要点
+</p>
+
+<!-- ===== Totals ===== -->
+<div class="totals">
+  <span class="total-chip">元件种类：10 种</span>
+  <span class="total-chip">元件总数：12 个</span>
+  <span class="total-chip">总价：≈¥16.9</span>
+</div>
+
+<!-- ================================================================== -->
+<!-- 1. ATtiny85 -->
+<!-- ================================================================== -->
+<div class="card">
+  <div class="card-header">
+    <span class="card-num">1</span>
+    <span class="card-title">主控 MCU — ATtiny85-20PU</span>
+    <span class="card-qty">×1</span>
+  </div>
+
+  <div class="detail-grid">
+    <span class="detail-label">封装：</span><span class="detail-value">DIP-8（8 脚直插）</span>
+    <span class="detail-label">单价：</span><span class="detail-value">≈¥5</span>
+    <span class="detail-label">关键词：</span><span class="detail-value">ATtiny85 DIP 直插</span>
+  </div>
+
+  <div class="desc-block">
+    <p><strong>用途：发射端的"大脑"。</strong>负责检测按键按下、打包 7 字节协议数据、驱动 FS1000A 发射模块发出无线信号。</p>
+    <p><strong>为什么用 ATtiny85？</strong>体积小（8 脚）、成本低（¥5）、深度休眠功耗仅 0.1µA（CR2032 电池可用数年）。正好有 2 个空闲 I/O 接两个按键，1 个 I/O 接发射模块。</p>
+    <p><strong>接线方式：</strong>ATtiny85 插在 DIP-8 IC 座上（不要直接焊芯片），IC 座焊接到万用板上。VCC(脚8) 和 GND(脚4) 接电源，PB4(脚3) 接 FS1000A DATA，PB0(脚5)/PB1(脚6) 分别接两个按键到 GND。</p>
+
+    <div class="pin-box">        缺口朝左（1 脚标记）
+       ┌─────────────┐
+  PB5  │1 ●         8│ VCC  ← 接 CR2032 正极 3V
+  PB3  │2           7│ PB2  ← 悬空
+  PB4  │3  ATtiny85 6│ PB1  ← PREV 按键 → GND
+  GND  │4           5│ PB0  ← NEXT 按键 → GND
+       └─────────────┘</div>
+
+    <div class="callout">
+      ⚠ 注意：ATtiny85 没有 USB 接口，不能直接插电脑烧录。需用 Arduino UNO 当 ISP 烧录器，通过 SPI 写入固件。
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================== -->
+<!-- 2. DIP-8 IC 座 -->
+<!-- ================================================================== -->
+<div class="card">
+  <div class="card-header">
+    <span class="card-num">2</span>
+    <span class="card-title">IC 座 — DIP-8</span>
+    <span class="card-qty">×1</span>
+  </div>
+
+  <div class="detail-grid">
+    <span class="detail-label">单价：</span><span class="detail-value">≈¥0.3</span>
+    <span class="detail-label">关键词：</span><span class="detail-value">DIP8 IC座</span>
+  </div>
+
+  <div class="desc-block">
+    <p><strong>用途：保护芯片，方便插拔。</strong>IC 座焊在万用板上，ATtiny85 插在 IC 座上，而不是直接焊死。</p>
+    <p><strong>为什么需要它？</strong>①焊接高温可能损坏芯片；②固件出 bug 时可以把芯片拔下来重新烧录；③芯片烧坏了方便更换，不用再焊一遍。</p>
+    <p><strong>操作方式：</strong>IC 座的 8 个引脚焊在万用板上（间距 2.54mm），注意缺口方向与 ATtiny85 一致（对应 1 脚）。焊好后将 ATtiny85 对准缺口插入即可，第一次插可能需要稍微掰一下引脚（新芯片两排引脚间距略大于座孔间距，在桌面轻轻压直就行）。</p>
+  </div>
+</div>
+
+<!-- ================================================================== -->
+<!-- 3. FS1000A -->
+<!-- ================================================================== -->
+<div class="card">
+  <div class="card-header">
+    <span class="card-num">3</span>
+    <span class="card-title">433MHz 发射模块 — FS1000A</span>
+    <span class="card-qty">×1</span>
+  </div>
+
+  <div class="detail-grid">
+    <span class="detail-label">尺寸：</span><span class="detail-value">约 19×19mm</span>
+    <span class="detail-label">单价：</span><span class="detail-value">≈¥2</span>
+    <span class="detail-label">关键词：</span><span class="detail-value">FS1000A 433M 发射</span>
+  </div>
+
+  <div class="desc-block">
+    <p><strong>用途：把电信号变成无线电波发射出去。</strong>ATtiny85 通过一根数据线（PB4 → DATA）把 0/1 信号发给 FS1000A，模块内部用 433MHz 载波把这串数据调制成 ASK（振幅键控）信号，通过天线发射到空中。</p>
+    <p><strong>工作原理简述：</strong>Manchester 编码（RadioHead 库负责）保证时钟同步 + 16 位 CRC 校验防止数据损坏。通信速率 2000bps（越慢传得越远），室内穿墙距离约 10-30 米。</p>
+
+    <div class="pin-box">  FS1000A 模块引脚（4 个焊盘）
+  ┌──────────────────┐
+  │   ████ 晶振       │ ← 433MHz 晶振
+  │           线圈    │ ← 铜皮走线电感
+  │  ○ DATA  —→ 接 ATtiny85 PB4（脚3）
+  │  ○ VCC   —→ 接 3V 电源正极
+  │  ○ GND   —→ 接 3V 电源负极
+  │  [ANT]   —→ 焊 17.3cm 导线
+  └──────────────────┘</div>
+
+    <div class="callout">
+      ⚠ 发射时瞬时电流较大（~20mA），纽扣电池电压会被短暂拉低。所以在 VCC/GND 之间并联一个 100µF 电解电容"补电"，详见电容部分。
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================== -->
+<!-- 4. CR2032 纽扣电池 -->
+<!-- ================================================================== -->
+<div class="card">
+  <div class="card-header">
+    <span class="card-num">4</span>
+    <span class="card-title">纽扣电池 — CR2032 3V</span>
+    <span class="card-qty">×1</span>
+  </div>
+
+  <div class="detail-grid">
+    <span class="detail-label">尺寸：</span><span class="detail-value">直径 20mm，厚 3.2mm</span>
+    <span class="detail-label">电压：</span><span class="detail-value">3V（标称）</span>
+    <span class="detail-label">容量：</span><span class="detail-value">~225mAh</span>
+    <span class="detail-label">单价：</span><span class="detail-value">≈¥2</span>
+    <span class="detail-label">关键词：</span><span class="detail-value">CR2032 纽扣电池</span>
+  </div>
+
+  <div class="desc-block">
+    <p><strong>用途：整个发射端的唯一电源。</strong>为 ATtiny85 和 FS1000A 提供 3V 直流电。</p>
+    <p><strong>为什么选 CR2032？</strong>①电压 3V 正好满足 ATtiny85 工作电压（2.7-5.5V）；②体积小巧，适合手持遥控器；③便宜、到处能买到；④配合深度休眠（0.1µA），一节电池可用数年。</p>
+    <p><strong>安装方式：</strong>卡入 CR2032 电池座（正极朝上，标注文字朝外）。不要直接焊导线到电池上（会损坏电池甚至爆炸）。</p>
+
+    <div class="callout">
+      ⚠ CR2032 的最大瞬时放电电流有限（~3-5mA 持续，脉冲突发 ~15mA），而 FS1000A 发射瞬间需要 ~20mA。这就是为什么需要 100µF 电解电容在发射时临时"补电"。另外，深度放电后电池内阻变大，如果遥控距离明显变短，换颗新电池通常就能解决。
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================== -->
+<!-- 5. CR2032 电池座 -->
+<!-- ================================================================== -->
+<div class="card">
+  <div class="card-header">
+    <span class="card-num">5</span>
+    <span class="card-title">纽扣电池座 — CR2032 带开关</span>
+    <span class="card-qty">×1</span>
+  </div>
+
+  <div class="detail-grid">
+    <span class="detail-label">直径：</span><span class="detail-value">约 22mm</span>
+    <span class="detail-label">单价：</span><span class="detail-value">≈¥1</span>
+    <span class="detail-label">关键词：</span><span class="detail-value">CR2032 电池座 开关</span>
+  </div>
+
+  <div class="desc-block">
+    <p><strong>用途：放置电池 + 电源开关。</strong>电池卡入底座弹片，引出正负两根线（红色正极、黑色负极），带一个拨动开关控制通断。</p>
+    <p><strong>为什么带开关？</strong>虽然 ATtiny85 休眠功耗极低（0.1µA），但如果长时间不用或存放时，用开关彻底断电更省心。另外，调试/焊接时关掉开关可以防止意外短路。</p>
+    <p><strong>接线方式：</strong>电池座的红线（正极）焊到万用板上的 VCC 总线，黑线（负极）焊到 GND 总线。开关串联在正极线上——ON 位置导通，OFF 位置断开。</p>
+  </div>
+</div>
+
+<!-- ================================================================== -->
+<!-- 6. 轻触开关 -->
+<!-- ================================================================== -->
+<div class="card">
+  <div class="card-header">
+    <span class="card-num">6</span>
+    <span class="card-title">轻触开关 — 6×6×5mm</span>
+    <span class="card-qty">×2</span>
+  </div>
+
+  <div class="detail-grid">
+    <span class="detail-label">尺寸：</span><span class="detail-value">6×6mm，高 5mm</span>
+    <span class="detail-label">单价：</span><span class="detail-value">≈¥0.2/个</span>
+    <span class="detail-label">关键词：</span><span class="detail-value">6x6 轻触开关</span>
+  </div>
+
+  <div class="desc-block">
+    <p><strong>用途：两个物理按键——"下一页"和"上一页"。</strong>按下时导通，松开后自动弹起。分别接 ATtiny85 的 PB0（脚5）和 PB1（脚6）。</p>
+    <p><strong>接线方式（简化版）：</strong>开关只有两个独立的脚（4 个引脚两两内部连通）。一个脚接 ATtiny85 的 I/O 引脚，另一个脚接 GND。固件启用内部上拉电阻（INPUT_PULLUP），平时引脚读 HIGH，按下时拉低，读 LOW。</p>
+    <p><strong>为什么不需要外部上拉电阻？</strong>ATtiny85 内部有 20-50kΩ 上拉电阻，代码用 <code>pinMode(BTN_NEXT, INPUT_PULLUP)</code> 启用即可。2 个 10kΩ 外接电阻是可选方案（用于 RESET 上拉或额外 ESD 保护），本电路中按键不需要。</p>
+
+    <div class="pin-box">  轻触开关（4 脚，两两连通）
+      俯视图
+      ┌──────┐
+      │  ╭──╮ │ ← 圆形按钮头
+      │  ╰──╯ │
+      ├┈┈┈┈┈┈┤
+      │●    ●│ ← 脚 A₁ 接 ATtiny85 PB0/PB1
+      │●    ●│ ← 脚 B₁ 接 GND
+      └──────┘
+    A₁-A₂ 内部连通，B₁-B₂ 内部连通
+    按下按钮时 A↔B 导通</div>
+  </div>
+</div>
+
+<!-- ================================================================== -->
+<!-- 7. 10kΩ 电阻 -->
+<!-- ================================================================== -->
+<div class="card">
+  <div class="card-header">
+    <span class="card-num">7</span>
+    <span class="card-title">电阻 — 10kΩ 1/4W</span>
+    <span class="card-qty">×2</span>
+  </div>
+
+  <div class="detail-grid">
+    <span class="detail-label">阻值：</span><span class="detail-value">10,000Ω（10kΩ）±5%</span>
+    <span class="detail-label">色环：</span><span class="detail-value">棕-黑-橙-金</span>
+    <span class="detail-label">单价：</span><span class="detail-value">≈¥0.1/个</span>
+    <span class="detail-label">关键词：</span><span class="detail-value">10k 电阻 1/4W</span>
+  </div>
+
+  <div class="desc-block">
+    <p><strong>用途 ①：RESET 引脚上拉（可选）。</strong>ATtiny85 的 PB5/RESET（脚1）需要通过一个 10kΩ 电阻连接到 VCC，防止 RESET 引脚悬空导致芯片意外复位或受到干扰。</p>
+    <p><strong>用途 ②：ESD 防护（可选）。</strong>在按键到 ATtiny85 I/O 引脚之间串联 10kΩ 电阻，限制静电放电（ESD）电流，保护引脚不被静电打坏。</p>
+    <p><strong>工作原理：</strong>RESET 上拉电阻给 RESET 引脚一个确定的"高电平"，告诉芯片"一切正常，正常工作"。如果不接上拉电阻，RESET 引脚悬空时可能受电磁干扰产生随机复位。10kΩ 是经典取值——太高（如 1MΩ）抗干扰能力弱，太低（如 1kΩ）浪费电。</p>
+
+    <div class="callout">
+      ⚠ 这两个电阻是可选的——如果简化电路、注意焊接质量、且在使用时避免用手直接触摸电路板，可以不焊。但 RESET 引脚强烈建议接上拉电阻，否则芯片可能随机复位导致遥控失灵。
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================== -->
+<!-- 8. 100µF 电解电容 -->
+<!-- ================================================================== -->
+<div class="card">
+  <div class="card-header">
+    <span class="card-num">8</span>
+    <span class="card-title">电解电容 — 100µF 16V</span>
+    <span class="card-qty">×1</span>
+  </div>
+
+  <div class="detail-grid">
+    <span class="detail-label">容值：</span><span class="detail-value">100µF（微法拉）</span>
+    <span class="detail-label">耐压：</span><span class="detail-value">16V（远高于 3V 电源）</span>
+    <span class="detail-label">极性：</span><span class="detail-value">有极性 — 长脚(+)，短脚(-)</span>
+    <span class="detail-label">单价：</span><span class="detail-value">≈¥0.3</span>
+    <span class="detail-label">关键词：</span><span class="detail-value">100uF 电解电容 16V</span>
+  </div>
+
+  <div class="desc-block">
+    <p><strong>用途：在 FS1000A 发射瞬间提供大电流"补电"（去耦/退耦）。</strong>并联在 FS1000A 的 VCC 和 GND 之间。</p>
+    <p><strong>为什么需要它？这是整个发射端最容易被忽略但最重要的元件！</strong></p>
+    <p>
+      ① CR2032 纽扣电池内阻较大（约 10-30Ω），瞬时最大放电电流有限。<br>
+      ② FS1000A 发射 433MHz 信号时，瞬间需要约 20mA 电流。<br>
+      ③ 如果没有电容，电池电压会在发射瞬间被拉低（电压瞬降），导致：射频功率不足（传不远）、ATtiny85 可能因电压过低而复位或工作异常。<br>
+      ④ 100µF 电容相当于一个"小型蓄水池"——平时从电池慢慢充电，发射瞬间快速放电补电，让 FS1000A 能吃到充足的电流。
+    </p>
+    <p><strong>接线方式：</strong>电容正极（长脚）→ VCC 总线，电容负极（短脚）→ GND 总线。物理上尽量靠近 FS1000A 的 VCC/GND 引脚（越近效果越好，建议距离 &lt; 2cm）。</p>
+
+    <div class="callout">
+      ⚠ 电解电容有极性！长脚是正极、短脚是负极（外壳灰色条纹标负极）。接反了电容会发热、鼓包甚至爆裂。另外，耐压值 16V 远高于 3V 电源，安全裕量充足。
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================== -->
+<!-- 9. 天线 -->
+<!-- ================================================================== -->
+<div class="card">
+  <div class="card-header">
+    <span class="card-num">9</span>
+    <span class="card-title">天线 — 17.3cm 单芯导线</span>
+    <span class="card-qty">×1</span>
+  </div>
+
+  <div class="detail-grid">
+    <span class="detail-label">长度：</span><span class="detail-value">17.3cm（433MHz 的 1/4 波长）</span>
+    <span class="detail-label">材质：</span><span class="detail-value">单芯铜导线（剥皮即可）</span>
+    <span class="detail-label">单价：</span><span class="detail-value">≈¥0（网线/杜邦线剥一段）</span>
+  </div>
+
+  <div class="desc-block">
+    <p><strong>用途：把 FS1000A 产生的射频电信号转换成电磁波辐射出去。</strong>没有天线，信号只能传几厘米。</p>
+    <p><strong>为什么是 17.3cm？</strong>天线长度 = 波长 ÷ 4。433MHz 的波长 = 光速 ÷ 频率 = 3×10⁸ ÷ 433×10⁶ ≈ 69.2cm。69.2 ÷ 4 ≈ 17.3cm。这种 1/4 波长单极天线是效率最高的简单天线形式。</p>
+    <p><strong>接法：</strong>导线一端剥掉约 3mm 绝缘皮，焊在 FS1000A 的 ANT 焊盘上。导线尽量拉直（不要盘起来），竖直放置效果最好。可以用热缩管包裹裸露焊点防止短路。</p>
+
+    <div class="callout">
+      ⚠ 天线长度越接近 17.3cm 效果越好。偏差超过 2-3cm 会导致发射效率明显下降（距离变短）。不确定时可以留长一点（18-19cm），然后逐步剪短测试。
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================== -->
+<!-- 10. 外壳 -->
+<!-- ================================================================== -->
+<div class="card">
+  <div class="card-header">
+    <span class="card-num">10</span>
+    <span class="card-title">外壳 — 3D 打印 / ABS 塑料盒</span>
+    <span class="card-qty">×1</span>
+  </div>
+
+  <div class="detail-grid">
+    <span class="detail-label">尺寸：</span><span class="detail-value">约 50×30×15mm（最小两键方案）</span>
+    <span class="detail-label">单价：</span><span class="detail-value">≈¥5</span>
+    <span class="detail-label">关键词：</span><span class="detail-value">DIY遥控器外壳 两键</span>
+  </div>
+
+  <div class="desc-block">
+    <p><strong>用途：保护电路、手持舒适、美观。</strong>把所有元件装在一个小盒子里，开两个孔让按键帽露出，开一个小孔让天线伸出。</p>
+    <p><strong>方案：</strong>①3D 打印（推荐），MakerWorld 上有现成的 FS1000A 外壳模型；②淘宝买通用 DIY 遥控器塑料盒；③自制——小药瓶、名片盒等（够用但不美观）。</p>
+    <p><strong>注意：</strong>外壳不能是金属的（金属会屏蔽 433MHz 射频信号），必须是塑料/树脂等非导电材料。天线最好伸出盒子外面。</p>
+
+    <div class="callout">
+      💡 MakerWorld 已有现成模型：搜索 "FS1000A 433MHz 发射器外壳" 或在 makerworld.com.cn 上搜索即可。
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================== -->
+<!-- Summary -->
+<!-- ================================================================== -->
+<table class="summary-table">
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>物料</th>
+      <th>数量</th>
+      <th class="num">单价</th>
+      <th class="num">小计</th>
+      <th>功能</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td>ATtiny85-20PU</td><td>1</td><td class="num">¥5.0</td><td class="num">¥5.0</td><td>主控芯片，运行固件</td></tr>
+    <tr><td>2</td><td>DIP-8 IC 座</td><td>1</td><td class="num">¥0.3</td><td class="num">¥0.3</td><td>保护芯片，方便插拔</td></tr>
+    <tr><td>3</td><td>FS1000A 发射模块</td><td>1</td><td class="num">¥2.0</td><td class="num">¥2.0</td><td>433MHz 无线发射</td></tr>
+    <tr><td>4</td><td>CR2032 纽扣电池</td><td>1</td><td class="num">¥2.0</td><td class="num">¥2.0</td><td>3V 电源</td></tr>
+    <tr><td>5</td><td>CR2032 电池座（带开关）</td><td>1</td><td class="num">¥1.0</td><td class="num">¥1.0</td><td>固定电池 + 开关</td></tr>
+    <tr><td>6</td><td>6×6mm 轻触开关</td><td>2</td><td class="num">¥0.2</td><td class="num">¥0.4</td><td>下一页 / 上一页 按键</td></tr>
+    <tr><td>7</td><td>10kΩ 电阻</td><td>2</td><td class="num">¥0.1</td><td class="num">¥0.2</td><td>RESET 上拉 / ESD 保护</td></tr>
+    <tr><td>8</td><td>100µF 电解电容</td><td>1</td><td class="num">¥0.3</td><td class="num">¥0.3</td><td>发射瞬间补电（去耦）</td></tr>
+    <tr><td>9</td><td>17.3cm 天线导线</td><td>1</td><td class="num">¥0.0</td><td class="num">¥0.0</td><td>1/4 波长天线</td></tr>
+    <tr><td>10</td><td>外壳</td><td>1</td><td class="num">¥5.0</td><td class="num">¥5.0</td><td>保护电路 + 手持</td></tr>
+    <tr class="total-row"><td colspan="3">合计</td><td></td><td class="num">≈¥16.2</td><td></td></tr>
+  </tbody>
+</table>
+
+</div>
+</body>
+</html>
